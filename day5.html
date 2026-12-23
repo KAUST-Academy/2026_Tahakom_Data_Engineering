@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Day 5 - Performance, Observability and AI Data Engineering</title>
+
+  <!-- CSS Files -->
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+  <link href="assets/css/schedule.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="index.html">
+          <img src="assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="schedule.html">Schedule</a></li>
+          <li><a href="day1.html">Day 1</a></li>
+          <li><a href="day2.html">Day 2</a></li>
+          <li><a href="day3.html">Day 3</a></li>
+          <li><a href="day4.html">Day 4</a></li>
+          <li><a class="active" href="day5.html">Day 5</a></li>
+          <li><a href="extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs animate-up">
+      <div class="container">
+        <h2>Day 5: Performance, Observability and AI Data Engineering</h2>
+        <p>Measure, operate and extend the platform: query tuning from a baseline, freshness SLOs and error budgets, FinOps, feature stores and retrieval pipelines, serving one product many ways, and the capstone.</p>
+      </div>
+    </div>
+
+    <div class="container mb-5 animate-up sched" id="day5-schedule">
+      <h3 class="sched-heading">Schedule</h3>
+      <p class="sched-summary">09:00 to 16:05 &middot; lectures 1 h 30 min &middot; labs 3 h 20 min &middot; breaks 1 h 30 min &middot; other 45 min</p>
+      <p class="sched-daynote">Capstone milestone today: benchmark.csv, slo.yaml and runbook.md, then each team&#x27;s walkthrough.</p>
+      <div class="table-container">
+        <table class="custom-table sched-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 22%">Time</th>
+              <th scope="col">Block</th>
+              <th scope="col" style="width: 16%; text-align: center;">Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sched-lecture">
+              <td class="sched-time">09:00&ndash;09:40</td>
+              <td><a href="Slides/Day_5/01_Performance_Engineering_and_Observability.pdf">Session 1: Performance Engineering and Observability</a><div class="sched-note">A recap and the lab environment, then operating the platform.</div></td>
+              <td class="sched-len">40 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">09:40&ndash;10:30</td>
+              <td><a href="Labs/Day_5/01_Query_Optimization_Gains.html">D5-L1: The Same 20,967 Trips</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">10:30&ndash;10:45</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">10:45&ndash;11:35</td>
+              <td><a href="Labs/Day_5/02_SLOs_Alerts_and_Gates.html">D5-L2: Green Runs, Late Data</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">11:35&ndash;12:35</td>
+              <td>Lunch and prayer</td>
+              <td class="sched-len">1 h</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">12:35&ndash;13:10</td>
+              <td><a href="Slides/Day_5/02_AI_Data_Engineering_Platforms.pdf">Session 2: AI Data Engineering Platforms</a><div class="sched-note">Serving models and data products.</div></td>
+              <td class="sched-len">35 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">13:10&ndash;14:00</td>
+              <td><a href="Labs/Day_5/03_Evaluating_Retrieval_Quality.html">D5-L3: Forty Policies, Twenty Questions</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">14:00&ndash;14:50</td>
+              <td><a href="Labs/Day_5/04_Publishing_One_Product.html">D5-L4: One Number, Three Doors</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">14:50&ndash;15:05</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">15:05&ndash;15:10</td>
+              <td><a href="Slides/Day_5/03_Data_Engineering_Capstone_Project.pdf">Session 3: Data Engineering Capstone Project</a><div class="sched-note">What a reliable product shows, and the acceptance checks each walkthrough is heard against.</div></td>
+              <td class="sched-len">5 min</td>
+            </tr>
+            <tr class="sched-other">
+              <td class="sched-time">15:10&ndash;15:55</td>
+              <td>Capstone walkthroughs<div class="sched-note">Ten minutes per team, as the capstone brief asks: four teams of four, with changeovers.</div></td>
+              <td class="sched-len">45 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">15:55&ndash;16:05</td>
+              <td>Course close<div class="sched-note">Five days on one picture and where to go next.</div></td>
+              <td class="sched-len">10 min</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sched-more"><a href="schedule.html">The whole week&rsquo;s schedule</a></p>
+    </div>
+    <div class="container mb-5 animate-up delay-100">
+      <div class="table-container">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 25%">Topic</th>
+              <th scope="col">Description &amp; Objectives</th>
+              <th scope="col" style="width: 20%; text-align: center;">Resource</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Session 1: Performance Engineering and Observability</strong></td>
+              <td>The day&#x27;s opening and lab environment, then operating the platform: where a query spends its time and how to read its plan, pruning and small files, caches and benchmarks, observability signals, freshness, SLOs and error budgets, burn-rate alerts, recovery and incidents, capacity and FinOps</td>
+              <td class="text-center"><a href="Slides/Day_5/01_Performance_Engineering_and_Observability.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Session 2: AI Data Engineering Platforms</strong></td>
+              <td>What a model needs from data; AI workloads on the platform; features and the point-in-time join; the RAG pipeline, documents and media; similarity and vector indexes; measuring, monitoring and erasing in retrieval; real-time analytics; one product behind many interfaces</td>
+              <td class="text-center"><a href="Slides/Day_5/02_AI_Data_Engineering_Platforms.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Day 5 Lab Guide</strong></td>
+              <td>The day&#x27;s labs at a glance, the one-time setup, the monitoring, vector and serving services the stack adds, and where the labs differ from the slides</td>
+              <td class="text-center"><a href="Labs/Day_5/README.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D5-L1: The Same 20,967 Trips</strong></td>
+              <td>Measure a slow drill-down, then name its columns, compact 8,400 files, partition by day and sort by city, one change at a time, and keep the benchmark record</td>
+              <td class="text-center"><a href="Labs/Day_5/01_Query_Optimization_Gains.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D5-L2: Green Runs, Late Data</strong></td>
+              <td>Write a 99% freshness SLO and its burn-rate alert as Prometheus rules, read a month of it, break the pipeline to see who is woken, and gate a change that reads more in CI</td>
+              <td class="text-center"><a href="Labs/Day_5/02_SLOs_Alerts_and_Gates.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D5-L3: Forty Policies, Twenty Questions</strong></td>
+              <td>Cut a policy library into chunks two ways, score retrieval against questions with known answers, filter by access through the index, and guard the model and the chunk keys</td>
+              <td class="text-center"><a href="Labs/Day_5/03_Evaluating_Retrieval_Quality.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D5-L4: One Number, Three Doors</strong></td>
+              <td>Publish gold.trips_daily as a SQL view, a Parquet export and an API under one contract, change a column type, write the check that says no, then make the change without breaking anyone</td>
+              <td class="text-center"><a href="Labs/Day_5/04_Publishing_One_Product.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>Session 3: Data Engineering Capstone Project</strong></td>
+              <td>What a reliable product shows and the acceptance checks, then the course close after the walkthroughs: five days on one picture, and where to go next</td>
+              <td class="text-center"><a href="Slides/Day_5/03_Data_Engineering_Capstone_Project.pdf" class="table-btn">Open</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

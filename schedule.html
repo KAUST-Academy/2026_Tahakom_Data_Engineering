@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Schedule - Advanced Data Engineering</title>
+
+  <!-- CSS Files -->
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+  <link href="assets/css/schedule.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="index.html">
+          <img src="assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a class="active" href="schedule.html">Schedule</a></li>
+          <li><a href="day1.html">Day 1</a></li>
+          <li><a href="day2.html">Day 2</a></li>
+          <li><a href="day3.html">Day 3</a></li>
+          <li><a href="day4.html">Day 4</a></li>
+          <li><a href="day5.html">Day 5</a></li>
+          <li><a href="extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs animate-up">
+      <div class="container">
+        <h2>Daily Schedule</h2>
+        <p>Every day starts at 09:00, Riyadh time.</p>
+      </div>
+    </div>
+
+    <div class="container mb-5 animate-up sched">
+      <h3 class="sched-heading">The week at a glance</h3>
+      <p class="sched-daynote">Times are approximate and may shift a little on the day.</p>
+      <div class="table-container">
+        <table class="custom-table sched-table">
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">Topic</th>
+              <th scope="col" style="text-align: center;">Lectures</th>
+              <th scope="col" style="text-align: center;">Labs</th>
+              <th scope="col" style="text-align: center;">Ends</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="#day1-schedule">Day 1</a></td>
+              <td>Data Platform Foundations</td>
+              <td class="text-center">1 h 40 min</td>
+              <td class="text-center">4 h 10 min</td>
+              <td class="text-center">16:20</td>
+            </tr>
+            <tr>
+              <td><a href="#day2-schedule">Day 2</a></td>
+              <td>Distributed Processing and Streaming</td>
+              <td class="text-center">1 h 32 min</td>
+              <td class="text-center">4 h 10 min</td>
+              <td class="text-center">16:12</td>
+            </tr>
+            <tr>
+              <td><a href="#day3-schedule">Day 3</a></td>
+              <td>Data Pipelines and Lakehouse Architecture</td>
+              <td class="text-center">1 h 10 min</td>
+              <td class="text-center">3 h 20 min</td>
+              <td class="text-center">15:45</td>
+            </tr>
+            <tr>
+              <td><a href="#day4-schedule">Day 4</a></td>
+              <td>Cloud Platform Governance and Quality</td>
+              <td class="text-center">1 h 12 min</td>
+              <td class="text-center">3 h 20 min</td>
+              <td class="text-center">15:47</td>
+            </tr>
+            <tr>
+              <td><a href="#day5-schedule">Day 5</a></td>
+              <td>Performance, Observability and AI Data Engineering</td>
+              <td class="text-center">1 h 30 min</td>
+              <td class="text-center">3 h 20 min</td>
+              <td class="text-center">16:05</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="container mb-5 animate-up sched" id="day1-schedule">
+      <h3 class="sched-heading"><a href="day1.html">Day 1: Data Platform Foundations</a></h3>
+      <p class="sched-summary">09:00 to 16:20 &middot; lectures 1 h 40 min &middot; labs 4 h 10 min &middot; breaks 1 h 30 min</p>
+      <p class="sched-daynote">Before Day 1: D1-L0, Lab Environment Setup, takes about 30 minutes at home the evening before. Capstone milestone today: architecture.md and schema.md.</p>
+      <div class="table-container">
+        <table class="custom-table sched-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 22%">Time</th>
+              <th scope="col">Block</th>
+              <th scope="col" style="width: 16%; text-align: center;">Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sched-lecture">
+              <td class="sched-time">09:00&ndash;09:30</td>
+              <td><a href="Slides/Day_1/01_Distributed_Systems_and_Data_Modeling.pdf">Session 1: Distributed Systems and Data Modeling</a><div class="sched-note">Part 1, one database: how the week runs and the lab environment, then the data model, indexes and reading a plan.</div></td>
+              <td class="sched-len">30 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">09:30&ndash;10:20</td>
+              <td><a href="Labs/Day_1/01_Indexes_and_Query_Plans.html">D1-L1: Evaluating Indexes and Query Plans</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">10:20&ndash;10:35</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">10:35&ndash;10:55</td>
+              <td><a href="Slides/Day_1/01_Distributed_Systems_and_Data_Modeling.pdf">Session 1: Distributed Systems and Data Modeling</a><div class="sched-note">Part 2, many machines: replication, consistency, quorums, sharding and skew.</div></td>
+              <td class="sched-len">20 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">10:55&ndash;11:45</td>
+              <td><a href="Labs/Day_1/02_Replication_and_Failover.html">D1-L2: Testing Replication and Failover</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">11:45&ndash;12:45</td>
+              <td>Lunch and prayer</td>
+              <td class="sched-len">1 h</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">12:45&ndash;13:10</td>
+              <td><a href="Slides/Day_1/02_Modern_Data_Storage_Technologies.pdf">Session 2: Modern Data Storage Technologies</a></td>
+              <td class="sched-len">25 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">13:10&ndash;14:00</td>
+              <td><a href="Labs/Day_1/03_Object_Storage_and_Planning.html">D1-L3: Measuring Small-Object Overhead</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">14:00&ndash;14:50</td>
+              <td><a href="Labs/Day_1/04_Data_Layout_Experiment.html">D1-L4: Evaluating Data Layout Performance</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">14:50&ndash;15:05</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">15:05&ndash;15:20</td>
+              <td><a href="Slides/Day_1/03_Graph_Data_Management.pdf">Session 3: Graph Data Management</a></td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">15:20&ndash;16:10</td>
+              <td><a href="Labs/Day_1/05_Model_and_Traverse_a_Graph.html">D1-L5: Modeling and Traversing Property Graphs</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">16:10&ndash;16:20</td>
+              <td>Wrap-up and questions<div class="sched-note">What we covered today, the capstone milestone and what comes tomorrow.</div></td>
+              <td class="sched-len">10 min</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="container mb-5 animate-up sched" id="day2-schedule">
+      <h3 class="sched-heading"><a href="day2.html">Day 2: Distributed Processing and Streaming</a></h3>
+      <p class="sched-summary">09:00 to 16:12 &middot; lectures 1 h 32 min &middot; labs 4 h 10 min &middot; breaks 1 h 30 min</p>
+      <p class="sched-daynote">Capstone milestone today: processing/ and plans/.</p>
+      <div class="table-container">
+        <table class="custom-table sched-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 22%">Time</th>
+              <th scope="col">Block</th>
+              <th scope="col" style="width: 16%; text-align: center;">Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sched-lecture">
+              <td class="sched-time">09:00&ndash;09:34</td>
+              <td><a href="Slides/Day_2/01_Distributed_Data_Processing.pdf">Session 1: Distributed Data Processing</a><div class="sched-note">A recap, today&#x27;s three problems and the lab environment, then Spark.</div></td>
+              <td class="sched-len">34 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">09:34&ndash;10:24</td>
+              <td><a href="Labs/Day_2/01_Plans_AQE_and_Skew.html">D2-L1: Plans, AQE and Skew</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">10:24&ndash;10:39</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">10:39&ndash;11:29</td>
+              <td><a href="Labs/Day_2/02_Graph_Bulk_Load_and_Projection.html">D2-L2: Bulk Loading and Projecting Graphs</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">11:29&ndash;12:29</td>
+              <td>Lunch and prayer</td>
+              <td class="sched-len">1 h</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">12:29&ndash;12:53</td>
+              <td><a href="Slides/Day_2/02_Geospatial_Data_Engineering.pdf">Session 2: Geospatial Data Engineering</a></td>
+              <td class="sched-len">24 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">12:53&ndash;13:43</td>
+              <td><a href="Labs/Day_2/03_Point_in_Polygon.html">D2-L3: Which Polygon Is This Point In?</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">13:43&ndash;14:33</td>
+              <td><a href="Labs/Day_2/04_Exact_vs_H3_Join.html">D2-L4: Exact Against H3, on Many Machines</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">14:33&ndash;14:48</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">14:48&ndash;15:16</td>
+              <td><a href="Slides/Day_2/03_Streaming_Data_Engineering.pdf">Session 3: Streaming Data Engineering</a></td>
+              <td class="sched-len">28 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">15:16&ndash;16:06</td>
+              <td><a href="Labs/Day_2/05_Kafka_and_Flink_Streaming.html">D2-L5: Data That Never Stops</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">16:06&ndash;16:12</td>
+              <td>Wrap-up and questions<div class="sched-note">What we covered today, the capstone milestone and what comes tomorrow.</div></td>
+              <td class="sched-len">6 min</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="container mb-5 animate-up sched" id="day3-schedule">
+      <h3 class="sched-heading"><a href="day3.html">Day 3: Data Pipelines and Lakehouse Architecture</a></h3>
+      <p class="sched-summary">09:00 to 15:45 &middot; lectures 1 h 10 min &middot; labs 3 h 20 min &middot; breaks 1 h 30 min &middot; other 45 min</p>
+      <p class="sched-daynote">Capstone milestone today: pipelines/, tests/ and lineage, built by each team in the 45-minute capstone block that ends the day.</p>
+      <div class="table-container">
+        <table class="custom-table sched-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 22%">Time</th>
+              <th scope="col">Block</th>
+              <th scope="col" style="width: 16%; text-align: center;">Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sched-lecture">
+              <td class="sched-time">09:00&ndash;09:38</td>
+              <td><a href="Slides/Day_3/01_Data_Pipelines_and_Workflow_Orchestration.pdf">Session 1: Data Pipelines and Workflow Orchestration</a><div class="sched-note">A recap, today&#x27;s four problems and the lab environment, then pipelines.</div></td>
+              <td class="sched-len">38 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">09:38&ndash;10:28</td>
+              <td><a href="Labs/Day_3/01_Replayable_Hourly_Pipeline.html">D3-L1: The Same Hour, Twice</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">10:28&ndash;10:43</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">10:43&ndash;11:33</td>
+              <td><a href="Labs/Day_3/02_CDC_into_Bronze.html">D3-L2: Changes Into Bronze, Deletes Included</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">11:33&ndash;12:33</td>
+              <td>Lunch and prayer</td>
+              <td class="sched-len">1 h</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">12:33&ndash;12:59</td>
+              <td><a href="Slides/Day_3/02_Warehouses_Lakes_and_Lakehouses.pdf">Session 2: Warehouses, Lakes and Lakehouses</a></td>
+              <td class="sched-len">26 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">12:59&ndash;13:49</td>
+              <td><a href="Labs/Day_3/03_Type_2_Dimension.html">D3-L3: A Driver Who Moved</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">13:49&ndash;14:04</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">14:04&ndash;14:54</td>
+              <td><a href="Labs/Day_3/04_Compaction_and_Rollback.html">D3-L4: Five Hundred Small Files, and One Bad DELETE</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">14:54&ndash;15:00</td>
+              <td>Wrap-up and questions<div class="sched-note">What we covered today, the capstone milestone and what comes tomorrow.</div></td>
+              <td class="sched-len">6 min</td>
+            </tr>
+            <tr class="sched-other">
+              <td class="sched-time">15:00&ndash;15:45</td>
+              <td>Capstone build<div class="sched-note">Each team builds today&#x27;s milestone: pipelines/, tests/ and lineage.</div></td>
+              <td class="sched-len">45 min</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="container mb-5 animate-up sched" id="day4-schedule">
+      <h3 class="sched-heading"><a href="day4.html">Day 4: Cloud Platform Governance and Quality</a></h3>
+      <p class="sched-summary">09:00 to 15:47 &middot; lectures 1 h 12 min &middot; labs 3 h 20 min &middot; breaks 1 h 30 min &middot; other 45 min</p>
+      <p class="sched-daynote">Capstone milestone today: contract.yaml and governance/, built by each team in the 45-minute capstone block that ends the day.</p>
+      <div class="table-container">
+        <table class="custom-table sched-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 22%">Time</th>
+              <th scope="col">Block</th>
+              <th scope="col" style="width: 16%; text-align: center;">Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sched-lecture">
+              <td class="sched-time">09:00&ndash;09:30</td>
+              <td><a href="Slides/Day_4/01_Cloud_Data_Platform_Architecture.pdf">Session 1: Cloud Data Platform Architecture</a><div class="sched-note">A recap, today&#x27;s four controls and the lab environment, then the platform&#x27;s shape and its bill.</div></td>
+              <td class="sched-len">30 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">09:30&ndash;10:20</td>
+              <td><a href="Labs/Day_4/01_Query_Costs_and_Billing.html">D4-L1: One Question, Three Bills</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">10:20&ndash;10:35</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">10:35&ndash;11:25</td>
+              <td><a href="Labs/Day_4/02_Tenant_Isolation.html">D4-L2: Three Tenants, One Table</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">11:25&ndash;12:25</td>
+              <td>Lunch and prayer</td>
+              <td class="sched-len">1 h</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">12:25&ndash;13:01</td>
+              <td><a href="Slides/Day_4/02_Data_Governance_Security_and_Quality.pdf">Session 2: Data Governance, Security and Quality</a><div class="sched-note">Governance, data contracts, access and privacy.</div></td>
+              <td class="sched-len">36 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">13:01&ndash;13:51</td>
+              <td><a href="Labs/Day_4/03_Data_Contracts.html">D4-L3: A Rename, a Unit and a Gate</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">13:51&ndash;14:06</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">14:06&ndash;14:56</td>
+              <td><a href="Labs/Day_4/04_Privacy_Controls.html">D4-L4: Refused at One Door</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">14:56&ndash;15:02</td>
+              <td>Wrap-up and questions<div class="sched-note">What we covered today, the capstone milestone and what comes tomorrow.</div></td>
+              <td class="sched-len">6 min</td>
+            </tr>
+            <tr class="sched-other">
+              <td class="sched-time">15:02&ndash;15:47</td>
+              <td>Capstone build<div class="sched-note">Each team builds today&#x27;s milestone: contract.yaml and governance/.</div></td>
+              <td class="sched-len">45 min</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="container mb-5 animate-up sched" id="day5-schedule">
+      <h3 class="sched-heading"><a href="day5.html">Day 5: Performance, Observability and AI Data Engineering</a></h3>
+      <p class="sched-summary">09:00 to 16:05 &middot; lectures 1 h 30 min &middot; labs 3 h 20 min &middot; breaks 1 h 30 min &middot; other 45 min</p>
+      <p class="sched-daynote">Capstone milestone today: benchmark.csv, slo.yaml and runbook.md, then each team&#x27;s walkthrough.</p>
+      <div class="table-container">
+        <table class="custom-table sched-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 22%">Time</th>
+              <th scope="col">Block</th>
+              <th scope="col" style="width: 16%; text-align: center;">Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sched-lecture">
+              <td class="sched-time">09:00&ndash;09:40</td>
+              <td><a href="Slides/Day_5/01_Performance_Engineering_and_Observability.pdf">Session 1: Performance Engineering and Observability</a><div class="sched-note">A recap and the lab environment, then operating the platform.</div></td>
+              <td class="sched-len">40 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">09:40&ndash;10:30</td>
+              <td><a href="Labs/Day_5/01_Query_Optimization_Gains.html">D5-L1: The Same 20,967 Trips</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">10:30&ndash;10:45</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">10:45&ndash;11:35</td>
+              <td><a href="Labs/Day_5/02_SLOs_Alerts_and_Gates.html">D5-L2: Green Runs, Late Data</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">11:35&ndash;12:35</td>
+              <td>Lunch and prayer</td>
+              <td class="sched-len">1 h</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">12:35&ndash;13:10</td>
+              <td><a href="Slides/Day_5/02_AI_Data_Engineering_Platforms.pdf">Session 2: AI Data Engineering Platforms</a><div class="sched-note">Serving models and data products.</div></td>
+              <td class="sched-len">35 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">13:10&ndash;14:00</td>
+              <td><a href="Labs/Day_5/03_Evaluating_Retrieval_Quality.html">D5-L3: Forty Policies, Twenty Questions</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">14:00&ndash;14:50</td>
+              <td><a href="Labs/Day_5/04_Publishing_One_Product.html">D5-L4: One Number, Three Doors</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">14:50&ndash;15:05</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">15:05&ndash;15:10</td>
+              <td><a href="Slides/Day_5/03_Data_Engineering_Capstone_Project.pdf">Session 3: Data Engineering Capstone Project</a><div class="sched-note">What a reliable product shows, and the acceptance checks each walkthrough is heard against.</div></td>
+              <td class="sched-len">5 min</td>
+            </tr>
+            <tr class="sched-other">
+              <td class="sched-time">15:10&ndash;15:55</td>
+              <td>Capstone walkthroughs<div class="sched-note">Ten minutes per team, as the capstone brief asks: four teams of four, with changeovers.</div></td>
+              <td class="sched-len">45 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">15:55&ndash;16:05</td>
+              <td>Course close<div class="sched-note">Five days on one picture and where to go next.</div></td>
+              <td class="sched-len">10 min</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

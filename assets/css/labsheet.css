@@ -1,0 +1,130 @@
+/* ==========================================================================
+   Lab sheets — the Markdown lab sheets rendered by build.py.
+
+   Kept out of style.css on purpose: style.css stays byte-identical to the
+   other KAUST Academy course sites, and only the lab sheet pages load this.
+   Colours come from the palette tokens style.css defines.
+   ========================================================================== */
+
+.sheet-back {
+  max-width: 920px;
+  margin: 0 auto 1rem;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lab-sheet {
+  max-width: 920px;
+  margin: 0 auto;
+  color: var(--text-grey);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.lab-sheet h2 {
+  font-size: 24px;
+  margin: 2.4rem 0 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--bg-cream);
+}
+
+.lab-sheet h3 {
+  font-size: 19px;
+  margin: 1.8rem 0 0.8rem;
+}
+
+.lab-sheet h4 {
+  font-size: 17px;
+  margin: 1.4rem 0 0.6rem;
+}
+
+.lab-sheet strong {
+  color: var(--text-navy);
+}
+
+.lab-sheet a {
+  color: #0b5cad;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lab-sheet a:hover {
+  color: var(--accent-orange);
+}
+
+.lab-sheet code {
+  background: var(--bg-light-blue);
+  color: var(--primary-navy);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+
+.lab-sheet pre {
+  background: #0f1b2d;
+  color: #e6edf3;
+  padding: 14px 16px;
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0.8rem 0 1.4rem;
+}
+
+.lab-sheet pre code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+
+.lab-sheet .table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.6rem;
+}
+
+.lab-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.lab-sheet th {
+  background: var(--primary-navy);
+  color: #fff;
+  padding: 10px 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.lab-sheet td {
+  border-bottom: 1px solid #eee;
+  padding: 9px 12px;
+  vertical-align: top;
+}
+
+.lab-sheet tbody tr:nth-child(even) td {
+  background: #fafafa;
+}
+
+.lab-sheet blockquote {
+  border-left: 4px solid var(--accent-orange);
+  background: var(--bg-cream);
+  padding: 0.8rem 1.1rem;
+  margin: 1.2rem 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.lab-sheet blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.lab-sheet li {
+  margin-bottom: 0.3rem;
+}
+
+.lab-sheet hr {
+  margin: 2rem 0;
+}

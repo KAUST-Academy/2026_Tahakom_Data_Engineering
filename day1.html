@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Day 1 - Data Platform Foundations</title>
+
+  <!-- CSS Files -->
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+  <link href="assets/css/schedule.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="index.html">
+          <img src="assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="schedule.html">Schedule</a></li>
+          <li><a class="active" href="day1.html">Day 1</a></li>
+          <li><a href="day2.html">Day 2</a></li>
+          <li><a href="day3.html">Day 3</a></li>
+          <li><a href="day4.html">Day 4</a></li>
+          <li><a href="day5.html">Day 5</a></li>
+          <li><a href="extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs animate-up">
+      <div class="container">
+        <h2>Day 1: Data Platform Foundations</h2>
+        <p>Design a distributed data platform from source to serving: consistency, replication and sharding, data models and indexes, storage engines, file formats and layout, and property graphs.</p>
+      </div>
+    </div>
+
+    <div class="container mb-5 animate-up sched" id="day1-schedule">
+      <h3 class="sched-heading">Schedule</h3>
+      <p class="sched-summary">09:00 to 16:20 &middot; lectures 1 h 40 min &middot; labs 4 h 10 min &middot; breaks 1 h 30 min</p>
+      <p class="sched-daynote">Before Day 1: D1-L0, Lab Environment Setup, takes about 30 minutes at home the evening before. Capstone milestone today: architecture.md and schema.md.</p>
+      <div class="table-container">
+        <table class="custom-table sched-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 22%">Time</th>
+              <th scope="col">Block</th>
+              <th scope="col" style="width: 16%; text-align: center;">Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sched-lecture">
+              <td class="sched-time">09:00&ndash;09:30</td>
+              <td><a href="Slides/Day_1/01_Distributed_Systems_and_Data_Modeling.pdf">Session 1: Distributed Systems and Data Modeling</a><div class="sched-note">Part 1, one database: how the week runs and the lab environment, then the data model, indexes and reading a plan.</div></td>
+              <td class="sched-len">30 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">09:30&ndash;10:20</td>
+              <td><a href="Labs/Day_1/01_Indexes_and_Query_Plans.html">D1-L1: Evaluating Indexes and Query Plans</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">10:20&ndash;10:35</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">10:35&ndash;10:55</td>
+              <td><a href="Slides/Day_1/01_Distributed_Systems_and_Data_Modeling.pdf">Session 1: Distributed Systems and Data Modeling</a><div class="sched-note">Part 2, many machines: replication, consistency, quorums, sharding and skew.</div></td>
+              <td class="sched-len">20 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">10:55&ndash;11:45</td>
+              <td><a href="Labs/Day_1/02_Replication_and_Failover.html">D1-L2: Testing Replication and Failover</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">11:45&ndash;12:45</td>
+              <td>Lunch and prayer</td>
+              <td class="sched-len">1 h</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">12:45&ndash;13:10</td>
+              <td><a href="Slides/Day_1/02_Modern_Data_Storage_Technologies.pdf">Session 2: Modern Data Storage Technologies</a></td>
+              <td class="sched-len">25 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">13:10&ndash;14:00</td>
+              <td><a href="Labs/Day_1/03_Object_Storage_and_Planning.html">D1-L3: Measuring Small-Object Overhead</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">14:00&ndash;14:50</td>
+              <td><a href="Labs/Day_1/04_Data_Layout_Experiment.html">D1-L4: Evaluating Data Layout Performance</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">14:50&ndash;15:05</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">15:05&ndash;15:20</td>
+              <td><a href="Slides/Day_1/03_Graph_Data_Management.pdf">Session 3: Graph Data Management</a></td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">15:20&ndash;16:10</td>
+              <td><a href="Labs/Day_1/05_Model_and_Traverse_a_Graph.html">D1-L5: Modeling and Traversing Property Graphs</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">16:10&ndash;16:20</td>
+              <td>Wrap-up and questions<div class="sched-note">What we covered today, the capstone milestone and what comes tomorrow.</div></td>
+              <td class="sched-len">10 min</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sched-more"><a href="schedule.html">The whole week&rsquo;s schedule</a></p>
+    </div>
+    <div class="container mb-5 animate-up delay-100">
+      <div class="table-container">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 25%">Topic</th>
+              <th scope="col">Description &amp; Objectives</th>
+              <th scope="col" style="width: 20%; text-align: center;">Resource</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Session 1: Distributed Systems and Data Modeling</strong></td>
+              <td>The course and the week on the data engineering lifecycle, how a day runs and the lab environment, then one database (the data model, the star schema, indexes and query plans) and many machines (a partition and CAP, consistency models, quorums, sharding and skew)</td>
+              <td class="text-center"><a href="Slides/Day_1/01_Distributed_Systems_and_Data_Modeling.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Session 2: Modern Data Storage Technologies</strong></td>
+              <td>File, block and object storage (S3, Azure Blob, GCS), object storage semantics, the NoSQL families and polyglot persistence, Parquet internals, Parquet, ORC, Avro and Protobuf, compression, schema evolution, layout that decides what is skipped, small files</td>
+              <td class="text-center"><a href="Slides/Day_1/02_Modern_Data_Storage_Technologies.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Session 3: Graph Data Management</strong></td>
+              <td>A join per hop against one pattern, property graphs and RDF, graph modeling, Cypher and constraints, bulk loading and Spark integration, APOC and GDS, graph engines compared, graph partitioning, and the day&#x27;s close</td>
+              <td class="text-center"><a href="Slides/Day_1/03_Graph_Data_Management.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Lab Kit</strong></td>
+              <td>Everything the week&#x27;s labs run on: one Docker Compose stack, the lab files for every day and these lab sheets. Download it once, unzip it, then start with D1-L0</td>
+              <td class="text-center"><a href="Labs.zip" class="table-btn" download>Download</a></td>
+            </tr>
+            <tr>
+              <td><strong>Day 1 Lab Guide</strong></td>
+              <td>The day&#x27;s labs at a glance, the two datasets, and where every file lives</td>
+              <td class="text-center"><a href="Labs/Day_1/README.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D1-L0: Lab Environment Setup</strong></td>
+              <td>Start the stack, download the datasets and load Postgres, so the first lab starts on a working machine. Best done the evening before</td>
+              <td class="text-center"><a href="Labs/Day_1/00_Lab_Environment_Setup.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D1-L1: Evaluating Indexes and Query Plans</strong></td>
+              <td>A marimo notebook. One question over 2 million trips: read the plan as a sequential scan becomes an index scan and then an index-only scan, find the query that hides your index, and pay the write bill</td>
+              <td class="text-center"><a href="Labs/Day_1/01_Indexes_and_Query_Plans.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D1-L2: Testing Replication and Failover</strong></td>
+              <td>A marimo notebook. Add a streaming replica, write to the primary and read from both, then freeze the replica from a terminal: the application notices nothing, the lag figure stands still, and the WAL the primary keeps for the replica grows. Then make the primary wait, and promote</td>
+              <td class="text-center"><a href="Labs/Day_1/02_Replication_and_Failover.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D1-L3: Measuring Small-Object Overhead</strong></td>
+              <td>Treat MinIO as the flat key space it is: time listings of many small objects against a few large ones, and watch Trino read metadata before data</td>
+              <td class="text-center"><a href="Labs/Day_1/03_Object_Storage_and_Planning.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D1-L4: Evaluating Data Layout Performance</strong></td>
+              <td>Write the same 3 million trips four ways with Spark and query them identically: the stored bytes barely move, the bytes read move by an order of magnitude</td>
+              <td class="text-center"><a href="Labs/Day_1/04_Data_Layout_Experiment.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D1-L5: Modeling and Traversing Property Graphs</strong></td>
+              <td>Load OpenFlights into Neo4j and answer a two-hop question in three lines of Cypher, against a page of recursive SQL</td>
+              <td class="text-center"><a href="Labs/Day_1/05_Model_and_Traverse_a_Graph.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

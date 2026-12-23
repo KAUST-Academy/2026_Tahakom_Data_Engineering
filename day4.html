@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Day 4 - Cloud Platform Governance and Quality</title>
+
+  <!-- CSS Files -->
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+  <link href="assets/css/schedule.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="index.html">
+          <img src="assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="schedule.html">Schedule</a></li>
+          <li><a href="day1.html">Day 1</a></li>
+          <li><a href="day2.html">Day 2</a></li>
+          <li><a href="day3.html">Day 3</a></li>
+          <li><a class="active" href="day4.html">Day 4</a></li>
+          <li><a href="day5.html">Day 5</a></li>
+          <li><a href="extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs animate-up">
+      <div class="container">
+        <h2>Day 4: Cloud Platform Governance and Quality</h2>
+        <p>Apply cloud economics, governance, security and data quality controls: pricing models, Data Mesh and tenancy, catalogs and lineage, data contracts and quality gates, access control, privacy and erasure.</p>
+      </div>
+    </div>
+
+    <div class="container mb-5 animate-up sched" id="day4-schedule">
+      <h3 class="sched-heading">Schedule</h3>
+      <p class="sched-summary">09:00 to 15:47 &middot; lectures 1 h 12 min &middot; labs 3 h 20 min &middot; breaks 1 h 30 min &middot; other 45 min</p>
+      <p class="sched-daynote">Capstone milestone today: contract.yaml and governance/, built by each team in the 45-minute capstone block that ends the day.</p>
+      <div class="table-container">
+        <table class="custom-table sched-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 22%">Time</th>
+              <th scope="col">Block</th>
+              <th scope="col" style="width: 16%; text-align: center;">Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sched-lecture">
+              <td class="sched-time">09:00&ndash;09:30</td>
+              <td><a href="Slides/Day_4/01_Cloud_Data_Platform_Architecture.pdf">Session 1: Cloud Data Platform Architecture</a><div class="sched-note">A recap, today&#x27;s four controls and the lab environment, then the platform&#x27;s shape and its bill.</div></td>
+              <td class="sched-len">30 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">09:30&ndash;10:20</td>
+              <td><a href="Labs/Day_4/01_Query_Costs_and_Billing.html">D4-L1: One Question, Three Bills</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">10:20&ndash;10:35</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">10:35&ndash;11:25</td>
+              <td><a href="Labs/Day_4/02_Tenant_Isolation.html">D4-L2: Three Tenants, One Table</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">11:25&ndash;12:25</td>
+              <td>Lunch and prayer</td>
+              <td class="sched-len">1 h</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">12:25&ndash;13:01</td>
+              <td><a href="Slides/Day_4/02_Data_Governance_Security_and_Quality.pdf">Session 2: Data Governance, Security and Quality</a><div class="sched-note">Governance, data contracts, access and privacy.</div></td>
+              <td class="sched-len">36 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">13:01&ndash;13:51</td>
+              <td><a href="Labs/Day_4/03_Data_Contracts.html">D4-L3: A Rename, a Unit and a Gate</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">13:51&ndash;14:06</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">14:06&ndash;14:56</td>
+              <td><a href="Labs/Day_4/04_Privacy_Controls.html">D4-L4: Refused at One Door</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">14:56&ndash;15:02</td>
+              <td>Wrap-up and questions<div class="sched-note">What we covered today, the capstone milestone and what comes tomorrow.</div></td>
+              <td class="sched-len">6 min</td>
+            </tr>
+            <tr class="sched-other">
+              <td class="sched-time">15:02&ndash;15:47</td>
+              <td>Capstone build<div class="sched-note">Each team builds today&#x27;s milestone: contract.yaml and governance/.</div></td>
+              <td class="sched-len">45 min</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sched-more"><a href="schedule.html">The whole week&rsquo;s schedule</a></p>
+    </div>
+    <div class="container mb-5 animate-up delay-100">
+      <div class="table-container">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 25%">Topic</th>
+              <th scope="col">Description &amp; Objectives</th>
+              <th scope="col" style="width: 20%; text-align: center;">Resource</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Session 1: Cloud Data Platform Architecture</strong></td>
+              <td>Cloud platform principles, cloud warehouses compared, designing around pricing models, serverless processing, Lambda and Kappa, data gravity, egress and residency, Data Mesh and Data Fabric, tenant isolation and workload contention</td>
+              <td class="text-center"><a href="Slides/Day_4/01_Cloud_Data_Platform_Architecture.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Session 2: Data Governance, Security and Quality</strong></td>
+              <td>Governance roles and decision rights, metadata, catalogs and runtime lineage, data quality dimensions and frameworks, data contracts, IAM, keys and secrets, row and column security, Saudi data governance and privacy, erasure across retained history</td>
+              <td class="text-center"><a href="Slides/Day_4/02_Data_Governance_Security_and_Quality.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Day 4 Lab Guide</strong></td>
+              <td>The day&#x27;s labs at a glance, the one-time setup of the shared NYC and Lisbon dataset, the catalog the stack adds, what the kit leaves out, and what the day leaves for Day 5</td>
+              <td class="text-center"><a href="Labs/Day_4/README.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D4-L1: One Question, Three Bills</strong></td>
+              <td>Read what three ways of asking one question process, price them and the aggregate&#x27;s rebuild, and split a shared engine&#x27;s bill by team</td>
+              <td class="text-center"><a href="Labs/Day_4/01_Query_Costs_and_Billing.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D4-L2: Three Tenants, One Table</strong></td>
+              <td>Put three tenants in one table behind row-level security, query with the tenant unset and as the table owner, and write the test that fails on any cross-tenant read</td>
+              <td class="text-center"><a href="Labs/Day_4/02_Tenant_Isolation.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D4-L3: A Rename, a Unit and a Gate</strong></td>
+              <td>Write the contract comparison CI runs, deploy a breaking rename past it into the quality gate, then change a column&#x27;s unit and write the check that stops it</td>
+              <td class="text-center"><a href="Labs/Day_4/03_Data_Contracts.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D4-L4: Refused at One Door</strong></td>
+              <td>Turn a tag into row and masking policies, test every way in, then erase one driver from every copy</td>
+              <td class="text-center"><a href="Labs/Day_4/04_Privacy_Controls.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Schedules — the timetable on each day page and the Schedule page.
+
+   Kept out of style.css on purpose: style.css stays byte-identical to the
+   other KAUST Academy course sites. The tables reuse its .table-container and
+   .custom-table; this only adds the kinds of block and the late marking.
+   ========================================================================== */
+
+.sched-heading {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--primary-navy);
+  margin-bottom: 0.4rem;
+}
+
+.sched-heading a {
+  color: inherit;
+}
+
+.sched-summary {
+  color: var(--text-grey);
+  font-size: 15px;
+  margin-bottom: 1rem;
+}
+
+.sched-daynote {
+  color: var(--text-grey);
+  font-size: 15px;
+  margin-bottom: 1rem;
+}
+
+.sched-warning {
+  border-left: 4px solid #c0392b;
+  background: #fdf0ee;
+  color: #7b241c;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 15px;
+  margin-bottom: 1rem;
+}
+
+.sched-more {
+  margin-top: 0.8rem;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sched-table .sched-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sched-table .sched-len {
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The kind of block, as a coloured edge on the time cell. */
+.sched-table tr.sched-lecture td:first-child {
+  box-shadow: inset 4px 0 0 var(--primary-navy);
+}
+
+.sched-table tr.sched-lab td:first-child {
+  box-shadow: inset 4px 0 0 var(--accent-teal);
+}
+
+.sched-table tr.sched-break td {
+  background: var(--bg-cream);
+  color: #888;
+  font-style: italic;
+}
+
+.sched-table tr.sched-break td:first-child {
+  color: #888;
+  font-weight: 400;
+}
+
+/* Anything that ends after the planned finish. */
+.sched-table tr.sched-late td {
+  background: #fdf0ee;
+}
+
+.sched-table tr.sched-late td:first-child {
+  color: #c0392b;
+}
+
+.sched-note {
+  font-size: 13px;
+  color: #777;
+  font-weight: 400;
+  margin-top: 2px;
+}
+
+.sched-todo {
+  font-size: 13px;
+  color: #999;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.sched-over {
+  color: #c0392b;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sched-ok {
+  color: #2b8a3e;
+  font-weight: 600;
+  white-space: nowrap;
+}

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Day 3 - Data Pipelines and Lakehouse Architecture</title>
+
+  <!-- CSS Files -->
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+  <link href="assets/css/schedule.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="index.html">
+          <img src="assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="schedule.html">Schedule</a></li>
+          <li><a href="day1.html">Day 1</a></li>
+          <li><a href="day2.html">Day 2</a></li>
+          <li><a class="active" href="day3.html">Day 3</a></li>
+          <li><a href="day4.html">Day 4</a></li>
+          <li><a href="day5.html">Day 5</a></li>
+          <li><a href="extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs animate-up">
+      <div class="container">
+        <h2>Day 3: Data Pipelines and Lakehouse Architecture</h2>
+        <p>Build repeatable batch, streaming and lakehouse pipelines: change data capture, idempotent writes, orchestration and backfills, slowly changing dimensions, and Iceberg tables with time travel and maintenance.</p>
+      </div>
+    </div>
+
+    <div class="container mb-5 animate-up sched" id="day3-schedule">
+      <h3 class="sched-heading">Schedule</h3>
+      <p class="sched-summary">09:00 to 15:45 &middot; lectures 1 h 10 min &middot; labs 3 h 20 min &middot; breaks 1 h 30 min &middot; other 45 min</p>
+      <p class="sched-daynote">Capstone milestone today: pipelines/, tests/ and lineage, built by each team in the 45-minute capstone block that ends the day.</p>
+      <div class="table-container">
+        <table class="custom-table sched-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 22%">Time</th>
+              <th scope="col">Block</th>
+              <th scope="col" style="width: 16%; text-align: center;">Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sched-lecture">
+              <td class="sched-time">09:00&ndash;09:38</td>
+              <td><a href="Slides/Day_3/01_Data_Pipelines_and_Workflow_Orchestration.pdf">Session 1: Data Pipelines and Workflow Orchestration</a><div class="sched-note">A recap, today&#x27;s four problems and the lab environment, then pipelines.</div></td>
+              <td class="sched-len">38 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">09:38&ndash;10:28</td>
+              <td><a href="Labs/Day_3/01_Replayable_Hourly_Pipeline.html">D3-L1: The Same Hour, Twice</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">10:28&ndash;10:43</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">10:43&ndash;11:33</td>
+              <td><a href="Labs/Day_3/02_CDC_into_Bronze.html">D3-L2: Changes Into Bronze, Deletes Included</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">11:33&ndash;12:33</td>
+              <td>Lunch and prayer</td>
+              <td class="sched-len">1 h</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">12:33&ndash;12:59</td>
+              <td><a href="Slides/Day_3/02_Warehouses_Lakes_and_Lakehouses.pdf">Session 2: Warehouses, Lakes and Lakehouses</a></td>
+              <td class="sched-len">26 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">12:59&ndash;13:49</td>
+              <td><a href="Labs/Day_3/03_Type_2_Dimension.html">D3-L3: A Driver Who Moved</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">13:49&ndash;14:04</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">14:04&ndash;14:54</td>
+              <td><a href="Labs/Day_3/04_Compaction_and_Rollback.html">D3-L4: Five Hundred Small Files, and One Bad DELETE</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">14:54&ndash;15:00</td>
+              <td>Wrap-up and questions<div class="sched-note">What we covered today, the capstone milestone and what comes tomorrow.</div></td>
+              <td class="sched-len">6 min</td>
+            </tr>
+            <tr class="sched-other">
+              <td class="sched-time">15:00&ndash;15:45</td>
+              <td>Capstone build<div class="sched-note">Each team builds today&#x27;s milestone: pipelines/, tests/ and lineage.</div></td>
+              <td class="sched-len">45 min</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sched-more"><a href="schedule.html">The whole week&rsquo;s schedule</a></p>
+    </div>
+    <div class="container mb-5 animate-up delay-100">
+      <div class="table-container">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 25%">Topic</th>
+              <th scope="col">Description &amp; Objectives</th>
+              <th scope="col" style="width: 20%; text-align: center;">Resource</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Session 1: Data Pipelines and Workflow Orchestration</strong></td>
+              <td>Layering and its alternatives, ingestion patterns, change detection and CDC, idempotent writes and replayable transformations, Airflow and its alternatives, intervals, backfills, retries, dependencies, testing and CI/CD</td>
+              <td class="text-center"><a href="Slides/Day_3/01_Data_Pipelines_and_Workflow_Orchestration.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Session 2: Warehouses, Lakes and Lakehouses</strong></td>
+              <td>Analytical storage architectures, separating storage and compute, advanced dimensional design and slowly changing dimensions, Iceberg, Delta Lake and Hudi, snapshot isolation, time travel and table maintenance</td>
+              <td class="text-center"><a href="Slides/Day_3/02_Warehouses_Lakes_and_Lakehouses.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Day 3 Lab Guide</strong></td>
+              <td>The day&#x27;s labs at a glance, the services Day 3 adds, and what the day leaves for Day 4</td>
+              <td class="text-center"><a href="Labs/Day_3/README.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D3-L1: The Same Hour, Twice</strong></td>
+              <td>A marimo notebook with a terminal. Write the MERGE in an Airflow DAG and run one hour twice, break a task after it has committed, then backfill three days with one bad hour in them and repair only that</td>
+              <td class="text-center"><a href="Labs/Day_3/01_Replayable_Hourly_Pipeline.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D3-L2: Changes Into Bronze, Deletes Included</strong></td>
+              <td>A marimo notebook with a terminal. Register Debezium on Postgres&#x27;s write-ahead log, write the test and the merge that handle a deleted row, then measure what the connector makes the source database keep</td>
+              <td class="text-center"><a href="Labs/Day_3/02_CDC_into_Bronze.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D3-L3: A Driver Who Moved</strong></td>
+              <td>A marimo notebook. Close and open versions of a type 2 dimension in Iceberg, join each fare to the version that held when it was earned, then make the whole change in one commit</td>
+              <td class="text-center"><a href="Labs/Day_3/03_Type_2_Dimension.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D3-L4: Five Hundred Small Files, and One Bad DELETE</strong></td>
+              <td>A marimo notebook. Write 500 micro-batches into an Iceberg table and compact them, delete a day and roll it back, then expire the snapshots that made the undo possible</td>
+              <td class="text-center"><a href="Labs/Day_3/04_Compaction_and_Rollback.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

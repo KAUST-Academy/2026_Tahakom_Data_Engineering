@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Extra - Additional Resources</title>
+
+  <!-- CSS Files -->
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="index.html">
+          <img src="assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="schedule.html">Schedule</a></li>
+          <li><a href="day1.html">Day 1</a></li>
+          <li><a href="day2.html">Day 2</a></li>
+          <li><a href="day3.html">Day 3</a></li>
+          <li><a href="day4.html">Day 4</a></li>
+          <li><a href="day5.html">Day 5</a></li>
+          <li><a class="active" href="extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs animate-up">
+      <div class="container">
+        <h2>Extra Resources</h2>
+        <p>Additional materials and references shared during the course.</p>
+      </div>
+    </div>
+
+    <div class="container mb-5 animate-up delay-100">
+      <div class="table-container">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 25%">Topic</th>
+              <th scope="col">Description &amp; Objectives</th>
+              <th scope="col" style="width: 20%; text-align: center;">Resource</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Lab Kit</strong></td>
+              <td>The Docker Compose stack, the lab files and the lab sheets for the whole week, as one download</td>
+              <td class="text-center"><a href="Labs.zip" class="table-btn" download>Download</a></td>
+            </tr>
+            <tr>
+              <td><strong>The Lab Environment</strong></td>
+              <td>What the stack runs, what it needs from your laptop, and the commands that start, stop and reset it</td>
+              <td class="text-center"><a href="Labs/README.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>Where to Go Next</strong></td>
+              <td>What to read, the official docs of the week&#x27;s tools day by day, and communities to join</td>
+              <td class="text-center"><a href="Extra/Where_To_Go_Next.html" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Where to Go Next, on One Page</strong></td>
+              <td>The same sheet to print, with a QR code back to the page</td>
+              <td class="text-center"><a href="Extra/Where_To_Go_Next.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Platform Reference Card</strong></td>
+              <td>The reference data platform architecture the course builds on, and every abbreviation used in the slides</td>
+              <td class="text-center"><a href="Extra/Platform_Reference_Card.pdf" class="table-btn">Open</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

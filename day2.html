@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Day 2 - Distributed Processing and Streaming</title>
+
+  <!-- CSS Files -->
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+  <link href="assets/css/schedule.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="index.html">
+          <img src="assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="schedule.html">Schedule</a></li>
+          <li><a href="day1.html">Day 1</a></li>
+          <li><a class="active" href="day2.html">Day 2</a></li>
+          <li><a href="day3.html">Day 3</a></li>
+          <li><a href="day4.html">Day 4</a></li>
+          <li><a href="day5.html">Day 5</a></li>
+          <li><a href="extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs animate-up">
+      <div class="container">
+        <h2>Day 2: Distributed Processing and Streaming</h2>
+        <p>Build and evaluate distributed batch, spatial and streaming processing: Spark plans, adaptive execution and skew, graphs in memory, spatial joins at scale, and Kafka and Flink with event time and recovery.</p>
+      </div>
+    </div>
+
+    <div class="container mb-5 animate-up sched" id="day2-schedule">
+      <h3 class="sched-heading">Schedule</h3>
+      <p class="sched-summary">09:00 to 16:12 &middot; lectures 1 h 32 min &middot; labs 4 h 10 min &middot; breaks 1 h 30 min</p>
+      <p class="sched-daynote">Capstone milestone today: processing/ and plans/.</p>
+      <div class="table-container">
+        <table class="custom-table sched-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 22%">Time</th>
+              <th scope="col">Block</th>
+              <th scope="col" style="width: 16%; text-align: center;">Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sched-lecture">
+              <td class="sched-time">09:00&ndash;09:34</td>
+              <td><a href="Slides/Day_2/01_Distributed_Data_Processing.pdf">Session 1: Distributed Data Processing</a><div class="sched-note">A recap, today&#x27;s three problems and the lab environment, then Spark.</div></td>
+              <td class="sched-len">34 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">09:34&ndash;10:24</td>
+              <td><a href="Labs/Day_2/01_Plans_AQE_and_Skew.html">D2-L1: Plans, AQE and Skew</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">10:24&ndash;10:39</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">10:39&ndash;11:29</td>
+              <td><a href="Labs/Day_2/02_Graph_Bulk_Load_and_Projection.html">D2-L2: Bulk Loading and Projecting Graphs</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">11:29&ndash;12:29</td>
+              <td>Lunch and prayer</td>
+              <td class="sched-len">1 h</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">12:29&ndash;12:53</td>
+              <td><a href="Slides/Day_2/02_Geospatial_Data_Engineering.pdf">Session 2: Geospatial Data Engineering</a></td>
+              <td class="sched-len">24 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">12:53&ndash;13:43</td>
+              <td><a href="Labs/Day_2/03_Point_in_Polygon.html">D2-L3: Which Polygon Is This Point In?</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">13:43&ndash;14:33</td>
+              <td><a href="Labs/Day_2/04_Exact_vs_H3_Join.html">D2-L4: Exact Against H3, on Many Machines</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-break">
+              <td class="sched-time">14:33&ndash;14:48</td>
+              <td>Break</td>
+              <td class="sched-len">15 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">14:48&ndash;15:16</td>
+              <td><a href="Slides/Day_2/03_Streaming_Data_Engineering.pdf">Session 3: Streaming Data Engineering</a></td>
+              <td class="sched-len">28 min</td>
+            </tr>
+            <tr class="sched-lab">
+              <td class="sched-time">15:16&ndash;16:06</td>
+              <td><a href="Labs/Day_2/05_Kafka_and_Flink_Streaming.html">D2-L5: Data That Never Stops</a></td>
+              <td class="sched-len">50 min</td>
+            </tr>
+            <tr class="sched-lecture">
+              <td class="sched-time">16:06&ndash;16:12</td>
+              <td>Wrap-up and questions<div class="sched-note">What we covered today, the capstone milestone and what comes tomorrow.</div></td>
+              <td class="sched-len">6 min</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sched-more"><a href="schedule.html">The whole week&rsquo;s schedule</a></p>
+    </div>
+    <div class="container mb-5 animate-up delay-100">
+      <div class="table-container">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 25%">Topic</th>
+              <th scope="col">Description &amp; Objectives</th>
+              <th scope="col" style="width: 20%; text-align: center;">Resource</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Session 1: Distributed Data Processing</strong></td>
+              <td>The day&#x27;s opening, then Spark&#x27;s execution model and query plans, shuffles, pushdown and pruning, join strategies, adaptive query execution, skew, executor memory, and graphs in Spark</td>
+              <td class="text-center"><a href="Slides/Day_2/01_Distributed_Data_Processing.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Session 2: Geospatial Data Engineering</strong></td>
+              <td>Spatial references and valid geometry, GeoParquet, COG and Zarr, filter then refine, the cost of a spatial join, H3 and S2 cells, distributed spatial joins and density skew</td>
+              <td class="text-center"><a href="Slides/Day_2/02_Geospatial_Data_Engineering.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Session 3: Streaming Data Engineering</strong></td>
+              <td>Bounded and unbounded data, Kafka partitions, consumer groups and offsets, Connect and the registry, Flink&#x27;s dataflow, event time, watermarks and windows, state and checkpoints, exactly-once, event-driven design, then the day&#x27;s close</td>
+              <td class="text-center"><a href="Slides/Day_2/03_Streaming_Data_Engineering.pdf" class="table-btn">Open</a></td>
+            </tr>
+            <tr>
+              <td><strong>Day 2 Lab Guide</strong></td>
+              <td>The day&#x27;s five labs at a glance, the services Day 2 adds and the memory they need, and where every file lives</td>
+              <td class="text-center"><a href="Labs/Day_2/README.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D2-L1: Plans, AQE and Skew</strong></td>
+              <td>A marimo notebook. Read one join as Spark&#x27;s plan: AQE coalescing five shuffles, then one driver holding most of the trips, the task that holds the stage open, and two fixes, AQE&#x27;s split and an explicit salt</td>
+              <td class="text-center"><a href="Labs/Day_2/01_Plans_AQE_and_Skew.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D2-L2: Bulk Loading and Projecting Graphs</strong></td>
+              <td>A marimo notebook. Load 67,000 routes with and without a uniqueness constraint, then project the graph into memory and compare paths and PageRank with plain Cypher</td>
+              <td class="text-center"><a href="Labs/Day_2/02_Graph_Bulk_Load_and_Projection.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D2-L3: Which Polygon Is This Point In?</strong></td>
+              <td>A marimo notebook. Assign 99,498 pickups to 263 taxi zones in PostGIS with no index, with a GiST index and against subdivided polygons, and count what simplifying breaks</td>
+              <td class="text-center"><a href="Labs/Day_2/03_Point_in_Polygon.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D2-L4: Exact Against H3, on Many Machines</strong></td>
+              <td>A marimo notebook. Join 2.95 million pickups to the taxi zones in Sedona exactly and by H3 cell, then compare plans, runtime, per-zone error and spatial skew across resolutions 8, 9 and 10</td>
+              <td class="text-center"><a href="Labs/Day_2/04_Exact_vs_H3_Join.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+            <tr>
+              <td><strong>D2-L5: Data That Never Stops</strong></td>
+              <td>A marimo notebook with a terminal. Share four Kafka partitions between consumers and replay the topic, write the watermark and window query for Flink SQL and show a late event is dropped without a word, then stop a TaskManager and read the recovery</td>
+              <td class="text-center"><a href="Labs/Day_2/05_Kafka_and_Flink_Streaming.html" class="table-btn">Lab sheet</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>
