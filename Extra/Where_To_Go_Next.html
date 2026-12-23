@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Where to go next</title>
+
+  <!-- CSS Files -->
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+  <link href="../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../index.html">
+          <img src="../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../schedule.html">Schedule</a></li>
+          <li><a href="../day1.html">Day 1</a></li>
+          <li><a href="../day2.html">Day 2</a></li>
+          <li><a href="../day3.html">Day 3</a></li>
+          <li><a href="../day4.html">Day 4</a></li>
+          <li><a href="../day5.html">Day 5</a></li>
+          <li><a class="active" href="../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>Where to go next</h2>
+        <p>Handout</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../extra.html">&larr; Extra</a></p>
+      <article class="lab-sheet">
+<p>KAUST Academy · Advanced Data Engineering. The five days end here; the platform you ran does not.</p>
+<h2 id="read">Read</h2>
+<ul>
+<li><a href="https://dataintensive.net/" target="_blank" rel="noopener">Designing Data-Intensive Applications</a>: Kleppmann and Riccomini, 2nd edition, O&#x27;Reilly, 2026. The ideas under all five days.</li>
+<li>Fundamentals of Data Engineering: Reis and Housley, O&#x27;Reilly, 2022. The lifecycle this course is drawn on.</li>
+<li><a href="https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/data-warehouse-dw-toolkit/" target="_blank" rel="noopener">The Data Warehouse Toolkit</a>: Kimball and Ross, 3rd edition, Wiley, 2013. Grain, facts, dimensions and history.</li>
+</ul>
+<h2 id="day-1-a-query-costs-what-it-has-to-read">Day 1: a query costs what it has to read</h2>
+<ul>
+<li><a href="https://www.postgresql.org/docs/current/using-explain.html" target="_blank" rel="noopener">PostgreSQL: using EXPLAIN</a>: read the plan before changing anything.</li>
+<li><a href="https://parquet.apache.org/docs/file-format/" target="_blank" rel="noopener">Apache Parquet file format</a>: what lets a reader skip.</li>
+<li><a href="https://trino.io/docs/current/optimizer/cost-in-explain.html" target="_blank" rel="noopener">Trino: cost in EXPLAIN</a>: the planner&#x27;s estimates, before you run.</li>
+<li><a href="https://graphacademy.neo4j.com/" target="_blank" rel="noopener">Neo4j GraphAcademy</a>: free courses, starting with Cypher.</li>
+</ul>
+<h2 id="day-2-the-slowest-piece-sets-the-pace">Day 2: the slowest piece sets the pace</h2>
+<ul>
+<li><a href="https://spark.apache.org/docs/latest/sql-performance-tuning.html" target="_blank" rel="noopener">Spark SQL performance tuning</a>: adaptive execution, joins and skew.</li>
+<li><a href="https://kafka.apache.org/documentation/" target="_blank" rel="noopener">Apache Kafka documentation</a>: partitions, consumer groups, delivery.</li>
+<li><a href="https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/" target="_blank" rel="noopener">Flink: timely stream processing</a>: event time and watermarks.</li>
+<li><a href="https://postgis.net/documentation/" target="_blank" rel="noopener">PostGIS</a> and <a href="https://sedona.apache.org/" target="_blank" rel="noopener">Apache Sedona</a>: spatial indexes, on one machine and on many.</li>
+</ul>
+<h2 id="day-3-a-rerun-must-not-change-the-answer">Day 3: a rerun must not change the answer</h2>
+<ul>
+<li><a href="https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html" target="_blank" rel="noopener">Airflow best practices</a>: tasks that are safe to rerun.</li>
+<li><a href="https://debezium.io/documentation/reference/stable/connectors/postgresql.html" target="_blank" rel="noopener">Debezium for PostgreSQL</a>: snapshots, the log, deletes.</li>
+<li><a href="https://iceberg.apache.org/spec/" target="_blank" rel="noopener">Apache Iceberg specification</a>: the metadata tree in full.</li>
+<li><a href="https://docs.delta.io/" target="_blank" rel="noopener">Delta Lake documentation</a>: the other table format you are likely to meet.</li>
+</ul>
+<h2 id="day-4-a-contract-is-a-test-that-can-fail">Day 4: a contract is a test that can fail</h2>
+<ul>
+<li><a href="https://www.finops.org/framework/" target="_blank" rel="noopener">FinOps Framework</a>: who pays for what, and unit cost.</li>
+<li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html" target="_blank" rel="noopener">PostgreSQL row security</a>: including who bypasses it.</li>
+<li><a href="https://bitol-io.github.io/open-data-contract-standard/latest/" target="_blank" rel="noopener">Open Data Contract Standard</a>: the format of the course&#x27;s contracts.</li>
+<li><a href="https://openlineage.io/docs/" target="_blank" rel="noopener">OpenLineage</a>: the events behind a lineage graph.</li>
+</ul>
+<h2 id="day-5-a-green-run-is-not-fresh-data">Day 5: a green run is not fresh data</h2>
+<ul>
+<li><a href="https://sre.google/workbook/alerting-on-slos/" target="_blank" rel="noopener">Google SRE Workbook: alerting on SLOs</a>: why two windows.</li>
+<li><a href="https://docs.feast.dev/getting-started/concepts/point-in-time-joins" target="_blank" rel="noopener">Feast: point-in-time joins</a>: features without leakage.</li>
+<li><a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener">pgvector</a>: index settings, recall and filtering.</li>
+<li><a href="https://docs.ragas.io/en/stable/" target="_blank" rel="noopener">Ragas</a>: measuring retrieval and answers.</li>
+</ul>
+<h2 id="join">Join</h2>
+<ul>
+<li><a href="https://datatalks.club/" target="_blank" rel="noopener">DataTalks.Club</a>: free courses and a community of data engineers.</li>
+<li><a href="https://airflow.apache.org/community/" target="_blank" rel="noopener">Apache Airflow community</a>: mailing lists and Slack.</li>
+<li><a href="https://iceberg.apache.org/community/" target="_blank" rel="noopener">Apache Iceberg community</a>: where the format is discussed.</li>
+<li><a href="https://www.finops.org/community/" target="_blank" rel="noopener">FinOps community</a>: practitioners comparing what a platform costs.</li>
+</ul>
+<h2 id="keep-going">Keep going</h2>
+<p>Keep the lab kit, <code>Labs.zip</code> on the course site. It is the whole platform on one laptop: rerun a lab, raise the data volume, break a service and watch what tells you.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>
