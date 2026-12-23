@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>The lab environment</title>
+
+  <!-- CSS Files -->
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+  <link href="../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../index.html">
+          <img src="../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../schedule.html">Schedule</a></li>
+          <li><a href="../day1.html">Day 1</a></li>
+          <li><a href="../day2.html">Day 2</a></li>
+          <li><a href="../day3.html">Day 3</a></li>
+          <li><a href="../day4.html">Day 4</a></li>
+          <li><a href="../day5.html">Day 5</a></li>
+          <li><a class="active" href="../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>The lab environment</h2>
+        <p>Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../extra.html">&larr; Extra</a></p>
+      <article class="lab-sheet">
+<p>Every lab in the course runs on one Docker Compose stack, on your own laptop. This
+folder is that stack, plus the lab files for every day and the lab sheets. Unzip it
+once, keep it for the week, and run every <code>docker compose</code> command from here.</p>
+<p>Start with <strong>D1-L0: Lab Environment Setup</strong> (<code>Day_1/00_Lab_Environment_Setup.md</code>),
+ideally the evening before Day 1: it downloads the images and the datasets, which is
+the only part of the week that needs a fast connection.</p>
+<h2 id="what-your-laptop-needs">What your laptop needs</h2>
+<ul>
+<li><strong>Docker</strong> with Compose v2: Docker Desktop on Windows or macOS, or Docker Engine on Linux. <code>docker compose version</code> must print v2 or later; the old hyphenated <code>docker-compose</code> is not used anywhere.</li>
+<li><strong>Memory</strong> for Docker: 8 GB on Day 1, at least 10 GB from Day 2 (12 GB is comfortable). On macOS, set it in Docker Desktop&#x27;s Settings → Resources; on Windows, see below.</li>
+<li><strong>Disk</strong>: about 50 GB free. The images take 24 GB, and the data the labs write grows to about 10 GB by Day 5.</li>
+<li><strong>A bash shell</strong>: the Terminal on macOS and Linux, WSL 2 on Windows.</li>
+</ul>
+<p><strong>On Windows</strong>, Docker Desktop runs on WSL 2, and so do the labs. D1-L0 has the
+details; in short:</p>
+<ul>
+<li>Run every command in <strong>Ubuntu</strong> (WSL&#x27;s Linux), not PowerShell: the lab commands use bash loops and quoting.</li>
+<li>Keep this folder <strong>inside WSL</strong>, for example <code>~/Labs</code>, not on the Windows drive (<code>/mnt/c/...</code>), where Docker reads files many times more slowly.</li>
+<li>WSL gives Docker at most <strong>half the laptop&#x27;s memory</strong> unless told otherwise, and Docker Desktop&#x27;s memory setting does not apply. Set it in <code>C:\Users\&lt;you&gt;\.wslconfig</code> (D1-L0 shows how). A laptop with less than 16 GB cannot give Docker the 10 GB Days 2 to 5 need.</li>
+<li><strong>No Docker Desktop?</strong> Docker Engine installed inside Ubuntu runs the labs the same way; D1-L0 shows how.</li>
+</ul>
+<p>Every image except Marquez&#x27;s (Day 4) has a native <code>arm64</code> build, so Apple Silicon
+runs the week without emulation, Day 4&#x27;s catalog aside.</p>
+<h2 id="folder-layout">Folder layout</h2>
+<pre><code>Labs/                     ← run docker compose from here
+├── docker-compose.yml    one stack for the whole week
+├── Day_1/ … Day_5/       the lab sheets, and each day&#x27;s guide (README.md)
+├── data/                 fetch.sh and the datasets it downloads  → /data
+├── import/               OpenFlights files → Neo4j&#x27;s import directory
+├── seed/                 Postgres schema, run on first start
+├── trino/                catalogs (Hive and Iceberg on MinIO, Postgres, TPC-H) and
+│                         D5-L4&#x27;s access rules
+├── marimo/               the notebook image (PySpark, DuckDB, drivers, D5-L3&#x27;s models)
+├── flink/                Flink with the Kafka SQL connector
+├── postgres/             Postgres with PostGIS and pgvector
+├── airflow/              Airflow with the Trino provider and Soda Core
+├── prometheus/ grafana/  Day 5&#x27;s monitoring configuration
+└── work/                 the lab files, one folder per day  → /work</code></pre>
+<h2 id="everyday-commands">Everyday commands</h2>
+<p>The services are split by day with Compose <strong>profiles</strong>, so each day starts only what
+it uses:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Profile</th><th>Starts</th></tr></thead>
+<tbody>
+<tr><td><em>(always)</em></td><td><code>postgres</code>, <code>minio</code>, <code>trino</code>, <code>marimo</code></td></tr>
+<tr><td><code>day1</code></td><td>+ <code>neo4j</code></td></tr>
+<tr><td><code>day2</code></td><td>+ <code>neo4j</code>, <code>kafka</code>, <code>flink-jobmanager</code>, two Flink TaskManagers</td></tr>
+<tr><td><code>day3</code></td><td>+ <code>kafka</code>, <code>kafka-connect</code>, the three Airflow services, <code>iceberg-rest</code>, <code>statsd-exporter</code></td></tr>
+<tr><td><code>day4</code></td><td>+ the three Airflow services, <code>iceberg-rest</code>, <code>statsd-exporter</code>, <code>marquez</code>, <code>marquez-web</code></td></tr>
+<tr><td><code>day5</code></td><td>+ the three Airflow services, <code>iceberg-rest</code>, <code>statsd-exporter</code>, <code>prometheus</code>, <code>grafana</code>, <code>product-api</code></td></tr>
+<tr><td><code>replica</code></td><td><code>pg_replica</code>, which D1-L2 starts by name</td></tr>
+</tbody>
+</table></div>
+<pre><code class="language-bash">docker compose --profile day1 up -d     # start a day&#x27;s services (day1 to day5)
+docker compose ps                       # wait until every service reads &quot;healthy&quot;
+docker compose --profile &#x27;*&#x27; stop       # stop everything, keep all data
+docker compose --profile &#x27;*&#x27; down       # remove the containers, keep all data
+docker compose --profile &#x27;*&#x27; down -v    # remove the containers AND every volume: a full reset</code></pre>
+<p>Starting a new day does not stop the previous day&#x27;s extras; each day&#x27;s guide says
+what to stop. Commands that name a service (<code>exec</code>, <code>logs</code>, <code>stop</code>, <code>kill</code>, <code>up -d &lt;service&gt;</code>) work without <code>--profile</code>. Commands that do not name one act only on
+the four core services unless you add <code>--profile &#x27;*&#x27;</code>, which is why it is on the
+stop and down lines above.</p>
+<p><code>docker compose --profile &#x27;*&#x27; down -v</code> deletes the databases, the object store and
+the catalogs.
+Later labs build on what earlier ones leave behind, so only reset when a lab sheet
+tells you to, or when you want to start the week again.</p>
+<h2 id="web-interfaces">Web interfaces</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Service</th><th>URL</th><th>Login</th></tr></thead>
+<tbody>
+<tr><td>marimo notebooks</td><td><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></td><td>none</td></tr>
+<tr><td>Spark UI</td><td><a href="http://localhost:4040" target="_blank" rel="noopener">http://localhost:4040</a></td><td>none, only while a notebook holds a Spark session</td></tr>
+<tr><td>MinIO console</td><td><a href="http://localhost:9001" target="_blank" rel="noopener">http://localhost:9001</a></td><td>admin / password</td></tr>
+<tr><td>Trino UI</td><td><a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a></td><td>any username</td></tr>
+<tr><td>Neo4j Browser</td><td><a href="http://localhost:7474" target="_blank" rel="noopener">http://localhost:7474</a></td><td>neo4j / password</td></tr>
+<tr><td>Flink dashboard</td><td><a href="http://localhost:8081" target="_blank" rel="noopener">http://localhost:8081</a></td><td>none</td></tr>
+<tr><td>Kafka Connect REST</td><td><a href="http://localhost:8083" target="_blank" rel="noopener">http://localhost:8083</a></td><td>none</td></tr>
+<tr><td>Airflow</td><td><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></td><td>none</td></tr>
+<tr><td>Iceberg REST catalog</td><td><a href="http://localhost:8181" target="_blank" rel="noopener">http://localhost:8181</a></td><td>none</td></tr>
+<tr><td>Marquez, the catalog (Day 4)</td><td><a href="http://localhost:3001" target="_blank" rel="noopener">http://localhost:3001</a></td><td>none</td></tr>
+<tr><td>Grafana (Day 5)</td><td><a href="http://localhost:3000" target="_blank" rel="noopener">http://localhost:3000</a></td><td>none</td></tr>
+<tr><td>Prometheus (Day 5)</td><td><a href="http://localhost:9090" target="_blank" rel="noopener">http://localhost:9090</a></td><td>none</td></tr>
+<tr><td>The product API (Day 5)</td><td><a href="http://localhost:8000/docs" target="_blank" rel="noopener">http://localhost:8000/docs</a></td><td>none</td></tr>
+</tbody>
+</table></div>
+<p>Postgres listens on <code>localhost:5432</code> (user <code>de</code>, password <code>de</code>, database <code>rides</code>),
+and Kafka on <code>localhost:29092</code> for clients on your laptop.</p>
+<h2 id="datasets">Datasets</h2>
+<p><code>data/fetch.sh</code> downloads what the labs read:</p>
+<ul>
+<li><strong>NYC TLC yellow taxi trips, January 2024</strong>: about 3 million trips, plus the taxi zone lookup and the zone polygons. Public domain. 55 MB with the next item.</li>
+<li><strong>OpenFlights</strong> airports, airlines and routes. Open Database License.</li>
+<li>With <code>fetch.sh day4</code>: <strong>November and December 2023</strong>, the two months Days 4 and 5 add to January&#x27;s. 110 MB.</li>
+</ul>
+<p>D1-L0 runs both once; after that every lab reads the datasets from disk. Day 5&#x27;s
+retrieval lab writes its own documents, 40 policy PDFs, from <code>work/day5/rag/</code>.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

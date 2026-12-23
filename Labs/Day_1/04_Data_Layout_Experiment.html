@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D1-L4 · Evaluating Data Layout Performance</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a class="active" href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D1-L4 · Evaluating Data Layout Performance</h2>
+        <p>Day 1 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day1.html">&larr; Day 1</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 1 · 2, Modern Data Storage Technologies ·
+<strong>Systems</strong> Spark (in marimo), Trino, MinIO
+<strong>Notebook</strong> <code>Labs/work/day1/d1_l4_layout.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>Write the same 3 million trips four ways and query all four identically. The stored bytes
+barely move. The bytes <em>read</em> move by an order of magnitude, once you stop the engine
+hiding it.</p>
+<h2 id="start">Start</h2>
+<p>D1-L0 is complete. Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day1/d1_l4_layout.py</code>. The first
+cells start Spark (<code>local[*]</code>, inside the container) and write two reference layouts; allow
+a few minutes on first run. Three tiers, each <strong>explore, predict, build</strong>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>write layouts C and D, register them in Trino, measure all four</td><td>which layout reads least</td></tr>
+<tr><td>Stretch</td><td>find why the sort did not save bytes, and switch it on</td><td>the sort&#x27;s payoff</td></tr>
+<tr><td>Aspirational</td><td>shuffle layout A and see how much of its pruning was luck</td><td>skill against arrival order</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Layout</th><th>Written as</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>unpartitioned</td><td><code>s3a://rides-lake/ref_flat</code> (reference)</td></tr>
+<tr><td>B</td><td>partitioned by <code>dt</code></td><td><code>s3a://rides-lake/ref_dt</code> (reference)</td></tr>
+<tr><td>C</td><td>partitioned by <code>dt</code>, sorted by <code>pu_zone_id</code> within each day</td><td><code>s3a://rides-lake/trips_sorted</code> (yours)</td></tr>
+<tr><td>D</td><td>partitioned by <code>pu_zone_id</code></td><td><code>s3a://rides-lake/trips_zone</code> (yours)</td></tr>
+</tbody>
+</table></div>
+<p>The Spark and Trino calls are yours. The Spark UI is at <a href="http://localhost:4040" target="_blank" rel="noopener">http://localhost:4040</a> while the
+notebook&#x27;s session is alive.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>Spark cannot reach MinIO</strong> (<code>NoSuchBucket</code>): <code>docker compose ps -a</code> should show <code>minio-init</code> as <code>Exited (0)</code>; if not, <code>docker compose up -d minio-init</code>.</li>
+<li><strong>A layout reads 0 rows in Trino:</strong> the partitions are not registered; the notebook&#x27;s register cell calls <code>sync_partition_metadata</code>.</li>
+<li><strong>B and C read the same bytes after the <code>SET SESSION</code>:</strong> the <code>SET</code> ran on another cursor or session. It must run on the one that runs the queries.</li>
+<li><strong>The notebook is stuck or out of memory:</strong> <code>docker compose restart marimo</code>. Docker needs 8 GB today.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<pre><code class="language-bash">docker compose exec minio mc ls --recursive local/rides-lake/ | \
+  awk &#x27;{split($NF,a,&quot;/&quot;); print a[1]}&#x27; | sort | uniq -c</code></pre>
+<p>Expected (the counts beside <code>trips_zone</code> and the daily layouts follow the core count):</p>
+<pre><code>     1 raw
+    31 ref_dt          (one file per day)
+     5 ref_flat        (four files, plus the _SUCCESS marker Spark writes)
+    31 trips_sorted
+   260 trips_zone      (one per zone with a January pickup: five of the 265 have none)</code></pre>
+<h2 id="on-gcp">On GCP</h2>
+<p>The BigQuery equivalent of layouts B and C is one table:</p>
+<pre><code class="language-sql">CREATE TABLE rides.trips
+PARTITION BY DATE(tpep_pickup_datetime)
+CLUSTER BY pulocationid
+AS SELECT * FROM rides.trips_raw;</code></pre>
+<p>Run the same filtered query and read <code>totalBytesProcessed</code> from the job statistics for each
+variant. The ratio should track what you measured in Trino.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

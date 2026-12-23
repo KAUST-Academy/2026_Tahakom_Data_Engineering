@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D1-L1 · Indexes and Query Plans</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a class="active" href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D1-L1 · Indexes and Query Plans</h2>
+        <p>Day 1 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day1.html">&larr; Day 1</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 1 · 1, one database · <strong>System</strong> Postgres
+<strong>Notebook</strong> <code>Labs/work/day1/d1_l1_indexes.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>One question, asked of 2 million taxi trips in one Postgres: <em>how many trips left JFK
+(zone 132) in the week of 8 January, and what did they pay?</em> You count the cost in
+pages, the unit Postgres counts in, and bring it from every page of the table to a
+few hundred by choosing indexes. Then you meet the bill the indexes send to every
+write.</p>
+<p>The number that matters is the plan node and the pages it touches, not the
+millisecond count.</p>
+<h2 id="start">Start</h2>
+<p>D1-L0 is complete: the stack is running and <code>trips</code> holds 2 million rows.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day1/d1_l1_indexes.py</code>.</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>build the index that makes the question touch fewer pages</td><td>the hook&#x27;s first drop</td></tr>
+<tr><td>Stretch</td><td>cover the query so the table is never read; find the query that hides your index</td><td>the hook&#x27;s last number</td></tr>
+<tr><td>Aspirational</td><td>choose the indexes for a three-query workload under a size budget</td><td>the write bill</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps, the Record table and
+the Discuss questions; this sheet is only the way in.</p>
+<p>Every command is a Postgres statement you write in the notebook: there is nothing to
+paste into a terminal in this lab.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>An error mentions a missing table:</strong> a scratch copy (<code>ref.trips</code>, <code>trips_workload</code>) was dropped. Re-run the notebook from the top; they are rebuilt.</li>
+<li><strong>A build cell reports an index was &quot;already there, so skipped&quot;:</strong> the notebook&#x27;s step runner skips what exists and goes on, and the checks read each index&#x27;s columns, so a stale wrong index under the same name is caught. The reset button, at the top, drops your indexes on <code>trips</code>.</li>
+<li><p><strong>Without the notebook:</strong> the hook query is</p>
+<pre><code class="language-bash">docker compose exec postgres psql -U de -d rides</code></pre>
+<pre><code class="language-sql">EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
+SELECT count(*), avg(total_amount) FROM trips
+ WHERE pu_zone_id = 132 AND pickup_ts &gt;= &#x27;2024-01-08&#x27; AND pickup_ts &lt; &#x27;2024-01-15&#x27;;</code></pre>
+<p>Read <code>Parallel Seq Scan</code>, <code>shared hit</code> plus <code>read</code>, and <code>Rows Removed by Filter</code>. Then
+<code>CREATE INDEX ON trips (pu_zone_id, pickup_ts);</code> and read it again.</p></li>
+</ul>
+<h2 id="verify">Verify</h2>
+<pre><code class="language-bash">docker compose exec postgres psql -U de -d rides -c &quot;SELECT count(*) FROM trips;&quot;</code></pre>
+<p>Expected <code>2000000</code>. Your indexes may stay or go; the reset button in the notebook
+drops them, and the clean-up button at the bottom drops the scratch copies too.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>Cloud SQL runs the same planner, so every plan here transfers. BigQuery has no
+indexes at all: the equivalents are partitioning and clustering, which D1-L4 makes
+you measure.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

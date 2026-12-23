@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D4-L3 · A Rename, a Unit and a Gate</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a class="active" href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D4-L3 · A Rename, a Unit and a Gate</h2>
+        <p>Day 4 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day4.html">&larr; Day 4</a></p>
+      <article class="lab-sheet">
+<p><em>Data contracts: check the change before it ships, and the data before it is published.</em></p>
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 4 · 2, Data Governance, Security and Quality · <strong>Systems</strong> Airflow, Soda Core, Trino, Marquez
+<strong>Notebook</strong> <code>Labs/work/day4/d4_l3_contracts.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>A dashboard&#x27;s table is built from <code>silver.trips</code>, which promises its columns in a data contract and is published only
+through a quality gate. Three changes are on their way to production. You write what should stop them, and find out what
+each check can see.</p>
+<h2 id="start">Start</h2>
+<p>The Day 4 stack is up and the Day 4 setup is done (the <a href="README.html">Day 4 lab guide</a>).</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day4/d4_l3_contracts.py</code>.</li>
+<li>Keep a terminal in <code>Labs</code>, an editor on <code>Labs/work/day4/</code>, and Airflow at <strong><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></strong> (no login).</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>write the comparison CI makes between the transform and the contract</td><td>a consumer&#x27;s column, gone</td></tr>
+<tr><td>Stretch</td><td>add a column properly, then deploy a breaking change past CI</td><td>the gate is all that is left</td></tr>
+<tr><td>Aspirational</td><td>change what a number means, and see who notices</td><td>a dashboard that is wrong and green</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps and the Discuss questions; this sheet is only the way in.</p>
+<p><strong>What you type, and what the notebook does.</strong> You write the CI comparison, edit the transform, the contract and the
+SodaCL checks, run CI and the <code>airflow</code> commands in your terminal, and call Marquez&#x27;s REST API. The notebook asks Trino,
+Airflow and the catalog what happened.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>It says the Day 4 data is not loaded:</strong> run step 4 of the <a href="README.html">Day 4 lab guide</a>.</li>
+<li><strong>Airflow does not know <code>silver_trips_publish</code>:</strong> wait a minute after starting the stack, then <code>docker compose ps airflow-scheduler airflow-dag-processor</code> must say <code>healthy</code>.</li>
+<li><strong><code>airflow</code> prints <code>Skipping masking for a secret as it&#x27;s too short</code>,</strong> and <code>unpause</code> shows <code>is_paused</code> as <code>True</code>: both are harmless.</li>
+<li><p><strong>To start over:</strong> undo your edits to the four files, then rebuild <code>silver.trips</code> and <code>gold.trips_daily</code>:</p>
+<pre><code class="language-bash">docker compose exec trino trino -f /work/day4/day4_setup.sql</code></pre></li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>What must be true on any machine: your <code>compare</code> gets all five planted changes right; a run that the gate fails leaves
+<code>gold.trips_daily</code> on the snapshot it had; and you finish with the contract at <code>1.1.0</code>, <code>tip_amount</code> in <code>silver.trips</code>,
+gold in kilometres and CI exiting 0. Run times and snapshot ids differ from machine to machine.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>Cloud Composer is Airflow, so the DAG carries over. A BigQuery dry run answers what CI asks Trino here: the columns a
+query would produce, without running it. Dataplex runs data quality scans that a pipeline can wait on, and its lineage
+accepts OpenLineage events.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D1-L2 · Replication and Failover</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a class="active" href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D1-L2 · Replication and Failover</h2>
+        <p>Day 1 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day1.html">&larr; Day 1</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 1 · 1, many machines · <strong>Systems</strong> Postgres
+primary and streaming replica
+<strong>Notebook</strong> <code>Labs/work/day1/d1_l2_replication.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>Make replication lag physical. Write to the primary, read from both nodes, then freeze
+the replica under write pressure. The application notices nothing. The primary does, in
+a place you are not looking: the write-ahead log it keeps for a replica that is not
+coming back. Then make the primary wait for the replica, and promote it.</p>
+<h2 id="start">Start</h2>
+<p>D1-L0 is complete, <code>trips</code> holds 2 million rows, and D1-L1&#x27;s clean-up button has dropped
+its scratch copies (they would ride along in the replica&#x27;s base backup).</p>
+<ol>
+<li><p>In a terminal, in <code>Labs</code>, start the replica:</p>
+<pre><code class="language-bash">docker compose up -d pg_replica
+docker compose logs -f pg_replica     # Ctrl+C at &quot;ready to accept read-only connections&quot;</code></pre>
+<p>On first start it runs <code>pg_basebackup</code> against the primary: about a minute.</p></li>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day1/d1_l2_replication.py</code>.</li>
+<li>Work down the notebook. Three tiers, each <strong>explore, predict, build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>read each node&#x27;s role and the lag from SQL</td><td>see a copy keep up</td></tr>
+<tr><td>Stretch</td><td>freeze the replica under write pressure and find what the primary is holding</td><td>the bill for a replica nobody reads</td></tr>
+<tr><td>Aspirational</td><td>make the primary wait for the replica; promote it</td><td>what agreement costs, and split brain</td></tr>
+</tbody>
+</table></div>
+<p><strong>You type the container commands.</strong> The notebook reads and measures; it deliberately has
+no control of your Docker. When it says so, in a terminal in <code>Labs</code>:</p>
+<pre><code class="language-bash">docker compose pause pg_replica        # freeze: within 20 s of starting the writer
+docker compose unpause pg_replica      # about a minute later</code></pre>
+<p>Use four windows if you like: the notebook, and a terminal for these.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>&quot;No replica yet&quot;:</strong> <code>docker compose ps</code> should list <code>pg_replica</code> as <code>healthy</code>; give the base backup its minute, then press the notebook&#x27;s check button.</li>
+<li><strong>The writer finished before you froze the replica:</strong> press the run button again and be quicker; the notebook says so.</li>
+<li><strong>A commit seems stuck after the synchronous-commit step:</strong> <code>docker compose unpause pg_replica</code>, then run the &quot;undo it&quot; cell. (<code>statement_timeout</code> does not rescue a commit that is waiting for a standby.)</li>
+<li><strong>Without the notebook:</strong> the SQL it runs is <code>SELECT pg_is_in_recovery();</code>, <code>SELECT * FROM pg_stat_replication;</code> and <code>SELECT * FROM pg_replication_slots;</code>, in <code>docker compose exec postgres psql -U de -d rides</code>.</li>
+</ul>
+<h2 id="clean-up">Clean up</h2>
+<p>The old primary still keeps the slot <code>replica1</code> for a replica that will never stream from
+it again: it would keep every byte of WAL it writes, all week. Remove the replica and its
+data in a terminal, then use the notebook&#x27;s clean-up button:</p>
+<pre><code class="language-bash">docker compose rm -sf pg_replica
+docker volume rm adetc_pgreplica</code></pre>
+<p>To run the lab again, start from the top: the replica recreates its slot and copies the
+primary afresh.</p>
+<h2 id="verify">Verify</h2>
+<pre><code class="language-bash">docker compose exec postgres psql -U de -d rides -tAc &quot;SELECT count(*) FROM pg_replication_slots;&quot;</code></pre>
+<p>Expected <code>0</code> after the clean-up.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>Cloud SQL publishes the same signal as <code>replica_lag</code> in Cloud Monitoring, and its
+managed failover does the promotion and the DNS swap in one step. AlloyDB ships storage
+blocks rather than replaying WAL, so its read pool lags far less under the write pressure
+you just generated.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

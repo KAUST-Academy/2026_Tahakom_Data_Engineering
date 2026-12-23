@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D3-L1 · The same hour, twice</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a class="active" href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D3-L1 · The same hour, twice</h2>
+        <p>Day 3 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day3.html">&larr; Day 3</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 3 · 1, Data Pipelines and Workflow Orchestration · <strong>Systems</strong> Airflow, Postgres
+<strong>Notebook</strong> <code>Labs/work/day3/d3_l1_replay.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>An Airflow DAG loads one hour of January&#x27;s taxi trips into two bronze tables, one that appends and one that merges, and
+the hour then runs again in three ways. First you write the <code>MERGE</code>, run the 08:00 hour twice and write the test that
+notices what the second run did. Then you make a task fail after it has written, and make the append survive its own
+retry. Last, you backfill three days with one bad hour in them and repair only that.</p>
+<h2 id="start">Start</h2>
+<p>The Day 3 stack is up (the <a href="README.html">Day 3 lab guide</a>), Airflow included.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day3/d3_l1_replay.py</code>.</li>
+<li>Open <strong><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></strong>, the Airflow UI, and leave it open. There is no login.</li>
+<li>Open <strong>a terminal</strong> in <code>Labs</code>, and <code>Labs/work/day3/dags/trips_hourly.py</code> in your editor. To be able to start over, keep a copy of the file as you got it: <code>cp work/day3/dags/trips_hourly.py work/day3/trips_hourly.shipped</code>.</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>write the <code>MERGE</code>, run an hour, run it again, write the test that notices</td><td>the hour&#x27;s fares, reported twice</td></tr>
+<tr><td>Stretch</td><td>break a task after it has written, then make the append survive it</td><td>a duplicate nobody asked for</td></tr>
+<tr><td>Aspirational</td><td>backfill three days with one bad hour in them, and repair only that</td><td>72 hours, without starting over</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps, the Record table and the Discuss questions; this sheet is
+only the way in.</p>
+<p><strong>What you type, and what the notebook does.</strong> The DAG is Python, so you edit it in your editor. The <code>airflow</code> commands are
+yours, in a terminal: <code>docker compose exec airflow-scheduler airflow ...</code>. The notebook has no Docker control of its own. It
+<em>watches</em> the same Airflow through its REST API, counts the rows in Postgres and says what it sees. The one thing you write
+in the notebook is the query that tests the table.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>&quot;Airflow does not answer&quot;:</strong> <code>docker compose ps</code>; the three <code>airflow-*</code> services must be running and <code>healthy</code>.</li>
+<li><strong>You saved the DAG and nothing changed:</strong> Airflow re-reads it within about 15 seconds. Press <strong>Check the DAG file</strong>: it shows the import error if there is one.</li>
+<li><strong><code>AlreadyRunningBackfill</code>:</strong> Airflow allows one active backfill per DAG and closes a finished one only every 30 seconds. Wait and run the command again.</li>
+<li><strong>A backfill creates nothing:</strong> that hour already has a run. Re-running one needs <code>--reprocess-behavior</code>.</li>
+<li><strong>You re-ran a failed run and it failed again:</strong> a run keeps the <code>conf</code> it was created with, so it still carries the fault. Give it an empty one: add <code>--dag-run-conf &#x27;{}&#x27;</code> to the command that re-runs it.</li>
+<li><strong>Runs stay <code>queued</code>:</strong> the DAG is paused. <code>airflow dags unpause trips_hourly</code> (it prints <code>is_paused</code> as <code>True</code>: ignore that, it worked).</li>
+<li><strong>A task&#x27;s log shows more attempts than you made:</strong> you reset the lab and ran the hour again. Airflow keeps the old log files; read the latest times.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>The notebook&#x27;s Record table has your numbers next to the recorded ones. What must be true on any machine: after the re-run
+of 08:00, <code>trips_append</code> holds each of the hour&#x27;s trips twice and <code>trips_merge</code> once; after the fault at 09:00 the run is green
+and the appended hour is doubled; with your replace-the-hour write, 10:00 is there once although the task ran twice; the three-day
+backfill ends with one failed run and 71 that succeeded, then 72 after the repair; and <code>trips_merge</code> has as many rows as
+distinct <code>trip_id</code>s.</p>
+<p>When you are done, pause the DAG: <code>docker compose exec airflow-scheduler airflow dags pause trips_hourly</code>. Leave the bronze
+tables: Day 4 reads them.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>Cloud Composer is managed Airflow: the DAG, its timetable and its retries carry over (check which Airflow version the
+environment runs, because the backfill command differs between Airflow 2 and 3). BigQuery has the same three writes: append,
+replace the interval (delete and insert in one transaction, or overwrite a partition) and <code>MERGE</code> by key.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

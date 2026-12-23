@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D1-L0 · Lab Environment Setup</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a class="active" href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D1-L0 · Lab Environment Setup</h2>
+        <p>Day 1 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day1.html">&larr; Day 1</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 30 minutes, ideally the evening before, on a good connection
+<strong>Objective</strong> Get every image the week needs onto your laptop, the datasets on disk
+and the Day 1 stack running, so D1-L1 starts on a working machine.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>Docker Desktop or Docker Engine with Compose v2 (<code>docker compose version</code> prints v2.x or later — the old hyphenated <code>docker-compose</code> is not used anywhere in these labs)</li>
+<li>Memory for Docker: <strong>8 GB</strong> on Day 1, at least <strong>10 GB</strong> from Day 2 (12 GB is comfortable). The Day 1 services idle at about 3.5 GB; the headroom is for D1-L4, where Spark runs inside the <code>marimo</code> container. On macOS, set this in Docker Desktop&#x27;s Settings → Resources; on Windows, see below.</li>
+<li>About <strong>50 GB of free disk</strong>: 24 GB of images (the largest are the notebook image, about 4 GB, and Airflow, 2.5 GB), and the data the labs write, which grows to about 10 GB by Day 5.</li>
+<li>A current browser (Chrome, Firefox, Edge or Safari): every lab from here on is a notebook you work in at <code>http://localhost:8888</code>. Keep a terminal open next to it, in <code>Labs</code>: some labs ask you to type a <code>docker compose</code> command (D1-L2 freezes a container), and online, your instructor may ask you to share it.</li>
+<li>A bash shell. On macOS and Linux, the Terminal. On Windows, run every command in <strong>WSL 2</strong> (Docker Desktop&#x27;s recommended backend), not PowerShell: the lab commands use bash loops and quoting.</li>
+</ul>
+<p>Every image in the stack except Marquez&#x27;s has a native <code>arm64</code> build, so Apple
+Silicon Macs run the week without emulation, Day 4&#x27;s catalog aside. That matters
+more than it sounds: D1-L1 and D1-L4 ask you to record query timings, and an
+emulated database would give you numbers that cannot be compared with anyone
+else&#x27;s in the room.</p>
+<h3 id="on-windows">On Windows</h3>
+<p>Docker Desktop runs on WSL 2, Windows&#x27; built-in Linux, and so do the labs. Three
+things to set up once:</p>
+<ol>
+<li><strong>Run every command in Ubuntu.</strong> Install it with <code>wsl --install</code> in PowerShell if Docker Desktop has not, and turn on Docker Desktop&#x27;s integration with it (Settings → Resources → WSL integration).</li>
+<li><p><strong>Keep <code>Labs</code> inside WSL</strong>, for example in your Ubuntu home folder, not on the
+Windows drive. Docker reads a folder under <code>/mnt/c/...</code> many times more slowly,
+and several labs read thousands of files. Unzip the lab kit in Windows as usual,
+then copy it across from Ubuntu:</p>
+<pre><code class="language-bash">cp -r /mnt/c/Users/&lt;you&gt;/Downloads/Labs ~/
+cd ~/Labs</code></pre></li>
+<li><p><strong>Give Docker its memory through WSL.</strong> Docker Desktop&#x27;s memory setting does not
+apply on WSL 2: WSL takes at most half the laptop&#x27;s memory unless told otherwise,
+8 GB on a 16 GB laptop, too little from Day 2. Create <code>C:\Users\&lt;you&gt;\.wslconfig</code>
+(in Notepad, saved with that exact name) holding:</p>
+<pre><code>[wsl2]
+memory=12GB</code></pre>
+<p>then run <code>wsl --shutdown</code> in PowerShell, and start Docker Desktop again. A laptop
+with less than 16 GB of memory cannot give Docker the 10 GB Days 2 to 5 need.</p></li>
+</ol>
+<p><strong>Without Docker Desktop.</strong> If Docker Desktop is not allowed on your laptop (it needs
+administrator rights, and larger companies need a paid licence for it), install
+Docker Engine inside Ubuntu instead, and skip the Docker Desktop parts above. In the
+Ubuntu terminal:</p>
+<pre><code class="language-bash">sudo apt-get update &amp;&amp; sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+echo &quot;deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release &amp;&amp; echo &quot;$VERSION_CODENAME&quot;) stable&quot; | sudo tee /etc/apt/sources.list.d/docker.list &gt; /dev/null
+sudo apt-get update &amp;&amp; sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo usermod -aG docker $USER</code></pre>
+<p>Close the terminal and open Ubuntu again, so that the <code>docker</code> group applies. Then
+<code>docker compose version</code> prints a version and <code>docker ps</code> answers; if <code>docker ps</code>
+cannot connect to the daemon, start it with <code>sudo service docker start</code>. The memory
+setting in step 3 applies all the same: after <code>wsl --shutdown</code>, open Ubuntu again.</p>
+<p>If a service will not start because a port is in use (<code>8000</code>, <code>8080</code> and <code>8888</code> are
+popular), close the program holding it, or ask your instructor.</p>
+<h3 id="if-your-instructor-gives-you-a-cloud-machine">If your instructor gives you a cloud machine</h3>
+<p>If your lab machine is a cloud machine (an Amazon EC2 instance) instead of your laptop,
+everything above runs on that machine, over SSH, with Docker installed
+there: 16 GB of memory and 100 GB of disk is the size to ask for. The notebooks and web
+pages stay on <code>localhost</code> <em>on that machine</em>, so forward their ports to your laptop when you
+connect, then use the same URLs as this sheet:</p>
+<pre><code class="language-bash">ssh -L 8888:localhost:8888 -L 7474:localhost:7474 -L 9001:localhost:9001 -L 8080:localhost:8080 &lt;you&gt;@&lt;machine&gt;</code></pre>
+<p>Amazon Linux 2023 has no Docker by default, and its repositories carry neither the Compose nor
+the Buildx plugin. If <code>docker compose version</code> is not found on your machine, install all three
+once (the Compose and Buildx files are fetched from their GitHub releases, so the machine needs
+internet access):</p>
+<pre><code class="language-bash">sudo dnf install -y docker
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+
+# Compose and Buildx, as Docker CLI plugins (x86_64 and arm64 both work)
+ARCH=$(uname -m); BARCH=$([ &quot;$ARCH&quot; = aarch64 ] &amp;&amp; echo arm64 || echo amd64)
+sudo mkdir -p /usr/local/lib/docker/cli-plugins
+sudo curl -fsSL &quot;https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$ARCH&quot; \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+BX=$(curl -fsSL https://api.github.com/repos/docker/buildx/releases/latest | grep -m1 &#x27;&quot;tag_name&quot;&#x27; | cut -d&#x27;&quot;&#x27; -f4)
+sudo curl -fsSL &quot;https://github.com/docker/buildx/releases/download/$BX/buildx-$BX.linux-$BARCH&quot; \
+  -o /usr/local/lib/docker/cli-plugins/docker-buildx
+sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-*</code></pre>
+<p>Log out and in again so the <code>docker</code> group applies, then check:</p>
+<pre><code class="language-bash">docker compose version      # v2.x or later
+docker run --rm hello-world</code></pre>
+<p>Leave that terminal open (it is also where you type the <code>docker compose</code> commands), and do not
+open these ports in the machine&#x27;s firewall: the tunnel is the way in.</p>
+<h2 id="where-everything-lives">Where everything lives</h2>
+<p>Everything for the week is in one folder, <code>Labs</code> (the lab kit you downloaded, or
+<code>Labs/</code> in the course repository). Paths in the lab sheets start from it, and every
+<code>docker compose</code> command is run from it — that is the directory holding
+<code>docker-compose.yml</code>, and Compose resolves all its relative volume mounts from there.</p>
+<pre><code>Labs/                     ← run docker compose from here
+├── docker-compose.yml    one stack for the whole week
+├── Day_1/ … Day_5/       the lab sheets, and each day&#x27;s guide (README.md)
+├── data/                 fetch.sh, taxi Parquet, zone lookup, zone polygons  → /data
+├── import/               OpenFlights .dat files → Neo4j&#x27;s import directory
+├── seed/                 01_schema.sql, run once on first Postgres start
+├── trino/                Trino catalog properties, and D5-L4&#x27;s access rules
+├── marimo/               Dockerfile + pyproject.toml for the notebook image
+├── flink/                Dockerfile: Flink + the Kafka SQL connector
+├── postgres/             Dockerfile: Postgres + PostGIS and pgvector
+├── airflow/              Dockerfile: Airflow + the Trino provider and Soda Core
+├── prometheus/ grafana/  Day 5&#x27;s monitoring configuration
+└── work/                 the lab files, one folder per day  → /work
+    ├── day1/             the notebooks; helpers/ (their modules), scripts/ (Postgres load)
+    ├── day2/             notebooks, Flink SQL, the event and spatial generators
+    ├── day3/             the Airflow DAG (dags/), CDC config, Iceberg SQL
+    ├── day4/             the shared dataset, the catalog, contracts, privacy
+    └── day5/             benchmarks, SLOs, retrieval, the product&#x27;s interfaces</code></pre>
+<h2 id="the-stack-a-day-at-a-time">The stack, a day at a time</h2>
+<p>The week&#x27;s services are split by day. Each morning you start that day&#x27;s with one
+command:</p>
+<pre><code class="language-bash">docker compose --profile day1 up -d     # today
+docker compose --profile day2 up -d     # tomorrow, and so on</code></pre>
+<p><code>postgres</code>, <code>minio</code>, <code>trino</code> and <code>marimo</code> start every day; the profile adds the
+day&#x27;s own (Neo4j today). Commands that name a service that is already running —
+<code>exec</code>, <code>logs</code>, <code>stop</code>, <code>kill</code> — need no <code>--profile</code>.</p>
+<h2 id="1-get-the-data">1. Get the data</h2>
+<p>From <code>Labs</code>. On macOS and Linux, <code>cd</code> into the <code>Labs</code> folder, wherever you unzipped
+the kit; on Windows, the <em>On Windows</em> steps have already left you in <code>~/Labs</code>.</p>
+<pre><code class="language-bash">chmod +x data/fetch.sh
+./data/fetch.sh
+./data/fetch.sh day4</code></pre>
+<p>The first downloads about 55 MB: the taxi Parquet, zone lookup and zone polygons into
+<code>Labs/data/</code>, and the three OpenFlights files into <code>Labs/import/</code>, which is mounted as
+Neo4j&#x27;s import directory. <code>fetch.sh</code> creates <code>import/</code> if it is missing — do not move
+the files afterwards. The second adds November and December 2023, 110 MB, which
+Days 4 and 5 read.</p>
+<h2 id="2-download-the-week-s-images">2. Download the week&#x27;s images</h2>
+<p>Still in <code>Labs</code>. Do this now, on a good connection, for every day at once: it is the
+only large download of the week.</p>
+<pre><code class="language-bash">docker compose --profile day1 --profile day2 --profile day3 --profile day4 \
+  --profile day5 --profile replica pull --ignore-buildable
+docker compose --profile day1 --profile day2 --profile day3 --profile day4 \
+  --profile day5 build</code></pre>
+<p><code>pull</code> fetches the published images; <code>build</code> makes the four the stack builds
+itself: the notebook image (<code>marimo</code>, about 5 minutes on a fast connection: it
+downloads PyTorch and Day 5&#x27;s two embedding models), Flink with its Kafka
+connector, Postgres with its extensions, and Airflow with its providers.</p>
+<h2 id="3-start-day-1">3. Start Day 1</h2>
+<pre><code class="language-bash">docker compose --profile day1 up -d
+docker compose ps</code></pre>
+<p>That starts five long-running services: <code>postgres</code>, <code>minio</code>, <code>trino</code>, <code>neo4j</code> and
+<code>marimo</code>. Wait until every line reads <code>healthy</code>, usually under a minute — all five
+have a healthcheck, so <code>docker compose ps</code> is the only readiness signal you need.</p>
+<p>You will also see a sixth container, <code>minio-init</code>, if you run <code>docker compose ps -a</code>.
+It is a one-shot that creates the <code>rides-lake</code> bucket and exits. <code>Exited (0)</code> is the
+correct final state for it, not a failure.</p>
+<h2 id="4-load-postgres">4. Load Postgres</h2>
+<pre><code class="language-bash">docker compose exec marimo uv run python /work/day1/scripts/load_postgres.py --rows 2000000</code></pre>
+<p>Under a minute. <code>/work</code> inside the container is <code>Labs/work/</code> on your machine, so the
+script you are running is <code>Labs/work/day1/scripts/load_postgres.py</code>. It loads 265 zones and 2
+million trips into the empty schema that <code>Labs/seed/01_schema.sql</code> created on first
+start.</p>
+<h2 id="5-check-the-object-store">5. Check the object store</h2>
+<p>The <code>minio-init</code> container already created <code>rides-lake</code> when the stack came up, and
+the <code>mc</code> client inside the <code>minio</code> container comes with an alias, <code>local</code>, that
+points at the server. List what is there:</p>
+<pre><code class="language-bash">docker compose exec minio mc ls local/</code></pre>
+<h2 id="6-check-from-the-notebook">6. Check from the notebook</h2>
+<p>Every lab from here on is a marimo notebook, and the notebooks run inside the <code>marimo</code>
+container, so check from there. Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong>: it lists the lab folders,
+<code>day1</code> to <code>day5</code>. Open <code>day1</code>, then <strong><code>d1_l0_check.py</code></strong>. It only reads: it reaches
+Postgres, MinIO, Trino and Neo4j with the same drivers the labs use, finds the datasets,
+confirms Java and PySpark for D1-L4, and reports how much memory Docker gave you.</p>
+<p>When every row has a ✓ it prints one line that starts with <code>READY</code>. Send that line to
+your instructor. Press <strong>Start Spark</strong> once if you like: it makes D1-L4&#x27;s first, slow
+Spark start happen now. If a row has a ✗ the line under the table says the usual cause.
+If the page does not load, <code>docker compose ps</code> shows whether <code>marimo</code> is <code>healthy</code>.</p>
+<p>(Do not open D1-L1 yet: its first cells build two scratch copies of <code>trips</code> in Postgres,
+about 550 MB, which D1-L2&#x27;s replica would copy.)</p>
+<h2 id="verify">Verify</h2>
+<p>Run all four. Each should print what is shown.</p>
+<pre><code class="language-bash"># Postgres has data
+docker compose exec postgres psql -U de -d rides -c &quot;SELECT count(*) FROM trips;&quot;
+#  count
+# ---------
+#  2000000
+
+# MinIO bucket exists
+docker compose exec minio mc ls local/
+# [2026-...]     0B rides-lake/
+
+# Trino answers
+docker compose exec trino trino --execute &quot;SELECT count(*) FROM tpch.tiny.orders;&quot;
+#  _col0
+# -------
+#  15000
+# (1 row)
+
+# Neo4j can see the OpenFlights files
+docker compose exec neo4j ls -1 /import
+# airlines.dat
+# airports.dat
+# routes.dat</code></pre>
+<p>Open the web interfaces and leave them open for the day:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Service</th><th>URL</th><th>Login</th></tr></thead>
+<tbody>
+<tr><td>marimo notebooks</td><td><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></td><td>none</td></tr>
+<tr><td>MinIO console</td><td><a href="http://localhost:9001" target="_blank" rel="noopener">http://localhost:9001</a></td><td>admin / password</td></tr>
+<tr><td>Trino UI</td><td><a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a></td><td>any username</td></tr>
+<tr><td>Neo4j Browser</td><td><a href="http://localhost:7474" target="_blank" rel="noopener">http://localhost:7474</a></td><td>neo4j / password</td></tr>
+</tbody>
+</table></div>
+<p>Trino&#x27;s UI shows only running and queued queries at first, so between queries it
+reads <em>No queries matched filters</em>. Tick <em>Finished</em> in its state filter to see the
+queries that have run.</p>
+<h2 id="record">Record</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Check</th><th>Expected</th><th>Yours</th></tr></thead>
+<tbody>
+<tr><td><code>docker compose ps</code> healthy services</td><td>5</td><td></td></tr>
+<tr><td>Rows in <code>trips</code></td><td>2,000,000</td><td></td></tr>
+<tr><td><code>Labs/data</code> size on disk</td><td>~160 MB</td><td></td></tr>
+<tr><td>The <code>READY</code> line from <code>d1_l0_check.py</code></td><td>printed</td><td></td></tr>
+<tr><td>Time to build the notebook image</td><td>about 5 min</td><td></td></tr>
+</tbody>
+</table></div>
+<h2 id="if-something-fails">If something fails</h2>
+<p><strong>Wrong directory</strong> — <code>no configuration file provided</code> means you are not in
+<code>Labs</code>. <code>docker compose</code> only finds the stack from there; if you must run it from
+elsewhere, use <code>docker compose -f Labs/docker-compose.yml</code>.</p>
+<p><strong>A service is missing</strong> — <code>service &quot;neo4j&quot; is not running</code> means the day&#x27;s profile
+was left off: run <code>docker compose --profile day1 up -d</code> again.</p>
+<p><strong>Port already in use</strong> — something local is on 5432, 8080 or 8888. Change the left
+side of that port mapping in <code>docker-compose.yml</code>, for example <code>&quot;15432:5432&quot;</code> for
+Postgres, and use the new port from your laptop. On Windows the same fix covers
+<code>ports are not available ... forbidden by its access permissions</code>: Windows has
+reserved that port for itself.</p>
+<p><strong><code>load_postgres.py</code> cannot connect</strong> — Postgres is still initialising. Wait for
+<code>docker compose ps</code> to show it <code>healthy</code> and run it again. The script appends, so
+empty the table first: <code>TRUNCATE trips RESTART IDENTITY;</code></p>
+<p><strong>A row in <code>d1_l0_check.py</code> is ✗</strong> — read its text. A service that is not <code>healthy</code> yet: wait,
+then press <em>Check again</em>. Docker&#x27;s memory under 8 GB: raise it (Docker Desktop&#x27;s settings, or
+<code>.wslconfig</code> on Windows). The taxi Parquet missing: <code>./data/fetch.sh</code> from <code>Labs</code>.</p>
+<p><strong>The notebook page does not load</strong> — <code>docker compose ps</code> should show <code>marimo</code> as <code>healthy</code>;
+if port 8888 is taken, see <em>Port already in use</em>.</p>
+<p><strong>The notebook image build fails on the JRE install</strong> — you are behind a proxy that
+blocks the Debian mirrors. Build it at home, or ask for the saved images (see the
+course&#x27;s offline notes).</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

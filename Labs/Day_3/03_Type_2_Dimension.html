@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D3-L3 · A driver who moved</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a class="active" href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D3-L3 · A driver who moved</h2>
+        <p>Day 3 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day3.html">&larr; Day 3</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 3 · 2, Warehouses, Lakes and Lakehouses · <strong>Systems</strong> Iceberg (through Trino), MinIO
+<strong>Notebook</strong> <code>Labs/work/day3/d3_l3_scd2.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>A driver moves city. You record the move as a new version of the dimension, join each fare to the version that held when
+it was earned, and then make the whole change in one commit. The drivers, cities and fares are made up.</p>
+<h2 id="start">Start</h2>
+<p>The Day 3 stack is up (the <a href="README.html">Day 3 lab guide</a>), the Iceberg REST catalog included.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day3/d3_l3_scd2.py</code>. It builds its three tables in <code>iceberg.gold</code> if they are not there.</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>close the old version, open the new one</td><td>what a report reads while you are half done</td></tr>
+<tr><td>Stretch</td><td>join each fare to the version that held at the time</td><td>whose city last week&#x27;s money belongs to</td></tr>
+<tr><td>Aspirational</td><td>do the whole change in one statement</td><td>a change that is dropped without an error</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps, the Record table and the Discuss questions; this sheet is
+only the way in.</p>
+<p><strong>What you type, and what the notebook does.</strong> You write four statements in the notebook: a <code>MERGE</code>, an <code>INSERT</code>, a
+<code>SELECT</code> and one larger <code>MERGE</code>. Its buttons send them to Trino and show the tables afterwards.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>It cannot reach the catalog:</strong> <code>docker compose --profile day3 up -d</code>, and wait for <code>trino</code> and <code>iceberg-rest</code>.</li>
+<li><strong>A statement fails with a syntax error:</strong> Trino takes one statement at a time, with no <code>;</code> in the middle.</li>
+<li><strong>The dimension has too many versions, or none that is current:</strong> press <strong>Reset the tables to the start</strong>, then run your statements again. To rebuild them from a terminal: <code>docker compose exec -T trino trino -f /work/day3/d3_l3_scd2.sql</code>.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>What must be true at the end: driver 1 has two versions and drivers 2 and 3 one each, with exactly one current row per
+driver; your join adds up to the total of the fares, with Manhattan in it; the midnight fare is counted once; and your one
+<code>MERGE</code> makes one commit, gives driver 2 the new phone number, and changes nothing when run again.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>BigQuery has <code>MERGE</code>, so the same statement shape builds a type 2 dimension there, and a single <code>MERGE</code> is atomic. dbt
+writes it for you (it calls it a <em>snapshot</em>); what you still choose is which columns are tracked.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

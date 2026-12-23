@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D2-L5 · Data that never stops: partitions, windows and recovery</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a class="active" href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D2-L5 · Data that never stops: partitions, windows and recovery</h2>
+        <p>Day 2 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day2.html">&larr; Day 2</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 2 · 3, streaming · <strong>Systems</strong> Kafka, Flink SQL
+<strong>Notebook</strong> <code>Labs/work/day2/d2_l5_streaming.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>One hour of January&#x27;s taxi trips, 2,405 events, in a Kafka topic, through three tiers. First split the log into four
+partitions and share it with a consumer group, until a fifth member sits idle, and replay the whole topic by rewinding the
+group&#x27;s offsets. Then have Flink sum each city&#x27;s fares in one-minute windows of <em>event time</em>, and meet the late event that
+changes nothing and says nothing. Last, kill a TaskManager in the middle of the job and ask whether the totals come back
+right or doubled.</p>
+<p>The last tier is the part your instructor also shows live, on the screen.</p>
+<h2 id="start">Start</h2>
+<p>The Day 2 stack is up (the <a href="README.html">Day 2 lab guide</a>), Kafka and Flink included. Stop D2-L4&#x27;s Spark session first
+(its <strong>Stop Spark</strong> button): the Flink cluster and Kafka need the memory.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day2/d2_l5_streaming.py</code>.</li>
+<li>Open <strong><a href="http://localhost:8081" target="_blank" rel="noopener">http://localhost:8081</a></strong>, the Flink dashboard, and leave it open.</li>
+<li>Open <strong>two or three terminals</strong>, all in <code>Labs</code>. Kafka consumers each need their own.</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>a 4-partition topic, a consumer group, a fifth member, a replay</td><td>a ceiling on parallelism</td></tr>
+<tr><td>Stretch</td><td>write the watermark and the window query; inject a late event</td><td>a dropped record that raises no error</td></tr>
+<tr><td>Aspirational</td><td>kill a TaskManager before its first checkpoint; count the repeats</td><td>recovery you can see</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps, the Record table and the Discuss questions; this sheet is
+only the way in.</p>
+<p><strong>What you type, and what the notebook does.</strong> This lab is about real tools, so the commands are yours, in a terminal:
+Kafka&#x27;s CLI (<code>kafka-topics.sh</code>, <code>kafka-console-producer.sh</code>, <code>kafka-console-consumer.sh</code>, <code>kafka-consumer-groups.sh</code>) in
+the <code>kafka</code> container at <code>/opt/kafka/bin/</code>; Flink&#x27;s <code>sql-client.sh</code> in the <code>flink-jobmanager</code> container; <code>docker compose kill</code>
+and <code>up -d</code> for the TaskManager. The notebook has no Docker control of its own. It <em>watches</em> the same Kafka and Flink through
+their APIs, checks what you did and says what it sees, and writes the Record table. What you write in the notebook is code:
+the members view, the Flink watermark and window query, and the duplicate count.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>The topic holds twice the events, or one partition holds nearly all of them:</strong> the producer ran twice, or ran without the key properties. Delete the topic (<code>kafka-topics.sh --delete --topic trip_events</code>) and create and fill it again.</li>
+<li><strong>A console consumer says nothing:</strong> it has read everything it was owed and is waiting for new events: that is correct.</li>
+<li><strong><code>sql-client.sh</code> prints <code>WARNING: Unknown module: jdk.compiler</code>:</strong> harmless. Anything else is the job failing to plan: read it.</li>
+<li><strong>The job is <code>RUNNING</code> but the sink stays empty:</strong> a window closes only when the watermark passes it. Wait a few seconds.</li>
+<li><strong>After the kill, nothing recovers:</strong> the job needs both TaskManagers (four slots). Start the dead one: <code>docker compose up -d flink-taskmanager-1</code>. On Podman, <code>docker compose kill</code> and <code>up</code> can misbehave: use the plain <code>docker</code> command on the container&#x27;s name (<code>docker kill</code>, <code>docker start</code>).</li>
+<li><strong>Memory:</strong> this lab needs no Spark. Stop D2-L4&#x27;s session; Neo4j can be stopped (<code>docker compose stop neo4j</code>).</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>The notebook&#x27;s Record table has your numbers next to the recorded ones. What must be true on any machine: four partitions hold the
+2,405 events about evenly; with five members one holds no partition; the late event adds no row to the sink and the job stays
+<code>RUNNING</code>; after the kill the TaskManager count drops and the restart count climbs; after a kill before the job&#x27;s first checkpoint, the
+plain sink holds its windows more than once (<code>(window_start, city)</code> keys appear twice), where a kill after a checkpoint writes none again.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>Pub/Sub and Dataflow are the managed pair: Pub/Sub has no partitions to size (it shards for you, and orders only on an ordering key),
+and Dataflow runs the same event-time model with watermarks, windows and allowed lateness. Managed Service for Apache Kafka and Managed
+Flink (on Dataproc or GKE) run the engines in this lab as they are.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

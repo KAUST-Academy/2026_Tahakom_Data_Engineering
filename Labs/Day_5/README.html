@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Advanced Data Engineering - Day 5 labs</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a class="active" href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>Advanced Data Engineering - Day 5 labs</h2>
+        <p>Day 5 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day5.html">&larr; Day 5</a></p>
+      <article class="lab-sheet">
+<p>Four labs, 50 minutes each, on the same Docker Compose stack, with the Day 4 dataset.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Lab</th><th>System</th><th>Time</th><th>File</th></tr></thead>
+<tbody>
+<tr><td>D5-L1</td><td>The Same 20,967 Trips</td><td>Trino, Iceberg</td><td>50 min</td><td><a href="01_Query_Optimization_Gains.html">01_Query_Optimization_Gains.md</a></td></tr>
+<tr><td>D5-L2</td><td>Green Runs, Late Data</td><td>Airflow, Prometheus, Grafana, Trino</td><td>50 min</td><td><a href="02_SLOs_Alerts_and_Gates.html">02_SLOs_Alerts_and_Gates.md</a></td></tr>
+<tr><td>D5-L3</td><td>Forty Policies, Twenty Questions</td><td>Postgres with pgvector, sentence-transformers, ragas</td><td>50 min</td><td><a href="03_Evaluating_Retrieval_Quality.html">03_Evaluating_Retrieval_Quality.md</a></td></tr>
+<tr><td>D5-L4</td><td>One Number, Three Doors</td><td>Trino, Airflow, MinIO, Postgres, FastAPI</td><td>50 min</td><td><a href="04_Publishing_One_Product.html">04_Publishing_One_Product.md</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="setup-once-about-a-minute">Setup, once: about a minute</h2>
+<p>From <code>Labs</code>. Day 5 needs the Day 4 dataset: if you have not run the Day 4 setup on
+this laptop, run it first (<a href="../Day_4/README.html">Day 4 README</a>, steps 1, 3 and 4).</p>
+<p><strong>1. Stop what Day 4 started and Day 5 does not need,</strong> Marquez above all:</p>
+<pre><code class="language-bash">docker compose --profile &#x27;*&#x27; stop</code></pre>
+<p><strong>2. Start Day 5.</strong></p>
+<pre><code class="language-bash">docker compose --profile day5 up -d</code></pre>
+<p>That starts the core services (<code>postgres</code>, <code>minio</code>, <code>trino</code>, <code>marimo</code>) plus Airflow,
+the Iceberg REST catalog and <code>statsd-exporter</code>, and three new ones: <code>prometheus</code>,
+<code>grafana</code> and <code>product-api</code>. Wait until <code>docker compose ps</code> shows every long-running
+service <code>healthy</code>.</p>
+<p><strong>3. Start D5-L2&#x27;s pipeline now,</strong> so that it has loaded and published long before
+the lab:</p>
+<pre><code class="language-bash">docker compose exec airflow-scheduler airflow dags unpause silver_trips_live</code></pre>
+<p>It prints the DAG with <code>is_paused</code> still <code>True</code>; ignore that line, as on Day 3: the
+DAG is unpaused. Every Day 5 DAG is created paused: Airflow runs from Day 3, and
+reads every day&#x27;s DAGs, so this one would otherwise have run since then. Prometheus
+starts with no alert rules: D5-L2 writes them.</p>
+<p><strong>Memory.</strong> The Day 5 services start at about <strong>3 GB</strong>: Trino 1.1 GB (capped at 4 GB),
+Airflow 0.9 GB, and under half a gigabyte each for the rest. After the labs they idle
+at <strong>6 to 6.7 GB</strong>: Trino 2.5 GB, Airflow 1.6 GB, marimo 0.5 GB and MinIO up to 1.4 GB.
+The peak comes in D5-L1: 7.2 GB at its setup on the test Mac, 8.35 GB on a 16-thread
+Windows laptop. Trino reaches about 3.7 GB of its 4 GB in D5-L1&#x27;s steps 4 and 5 (it
+went to 3.96 on that laptop before it was held to 8 processors). D5-L3&#x27;s embedding
+models take marimo to about 1 GB while they run.
+Keep Docker at <strong>10 GB</strong>.</p>
+<h2 id="what-day-5-adds">What Day 5 adds</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Service</th><th>Image</th><th>Port</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td><code>prometheus</code></td><td><code>prom/prometheus:v3.15.0</code></td><td><strong>9090</strong></td><td>D5-L2: scrapes Airflow&#x27;s metrics (through <code>statsd-exporter</code>), Trino and itself, and evaluates the rules you write</td></tr>
+<tr><td><code>grafana</code></td><td><code>grafana/grafana:13.2.3</code></td><td><strong>3000</strong></td><td>D5-L2: the <em>D5-L2 Freshness SLO</em> dashboard, provisioned at start</td></tr>
+<tr><td><code>product-api</code></td><td><code>adetc-marimo:latest</code></td><td><strong>8000</strong></td><td>D5-L4: the product API, <code>product_api.py</code> run with uvicorn</td></tr>
+</tbody>
+</table></div>
+<p>The notebook image carries D5-L3&#x27;s two embedding models, all-MiniLM-L6-v2 and
+bge-small-en-v1.5, so the lab runs with no network. Postgres already has the
+pgvector extension. Trino now enforces the access rules in <code>trino/security/</code>: only
+the group <code>analysts</code> is restricted, for D5-L4, and every other user has the rights
+it had on Days 1 to 4.</p>
+<h2 id="where-everything-lives">Where everything lives</h2>
+<pre><code>Labs/
+├── prometheus/prometheus.yml      what Prometheus scrapes, and where it looks for rules (D5-L2)
+├── grafana/                       the data source and the dashboard (D5-L2)
+├── trino/security/                rules.json and groups.txt, Trino&#x27;s grants (D5-L4)
+└── work/day5/                     Day 5&#x27;s lab files  → /work/day5
+    ├── d5_l1_layouts.py           D5-L1: the notebook
+    ├── d5_l1_*                    D5-L1: the setup, the benchmark script and the queries
+    ├── dags/                      silver_trips_live (D5-L2), trips_daily_publish (D5-L4)
+    ├── d5_l2_slo.py               D5-L2: the notebook
+    ├── rules/                     D5-L2: your alert rules, written by the notebook
+    ├── tests/                     D5-L2: the promtool test, written by the notebook
+    ├── scripts/d5_l2_replay.py    D5-L2: the replayed month
+    ├── ci/                        D5-L2: the performance regression gate
+    ├── rag/corpus.py              D5-L3: the 40 policies and the 20 questions
+    ├── d5_l3_retrieval.py         D5-L3: the notebook
+    ├── d5_l3_*                    D5-L3: the PDFs, ingestion, search and evaluation
+    ├── d5_l4_product.py           D5-L4: the notebook
+    ├── contracts/trips_daily.yml  D5-L4: the product&#x27;s contract
+    ├── product_api.py             D5-L4: the API
+    └── d5_l4_*                    D5-L4: the view, the consumers, the status page,
+                                   the changes and the CI check</code></pre>
+<h2 id="the-web-interfaces-you-will-need-today">The web interfaces you will need today</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Service</th><th>URL</th><th>Login</th></tr></thead>
+<tbody>
+<tr><td><strong>Grafana</strong> (D5-L2)</td><td><a href="http://localhost:3000" target="_blank" rel="noopener">http://localhost:3000</a></td><td>none - every visitor is an admin</td></tr>
+<tr><td><strong>Prometheus</strong> (D5-L2)</td><td><a href="http://localhost:9090" target="_blank" rel="noopener">http://localhost:9090</a></td><td>none</td></tr>
+<tr><td><strong>Airflow</strong> (D5-L2, D5-L4)</td><td><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></td><td>none - every visitor is an admin</td></tr>
+<tr><td><strong>The product API</strong> (D5-L4)</td><td><a href="http://localhost:8000/docs" target="_blank" rel="noopener">http://localhost:8000/docs</a></td><td>none</td></tr>
+<tr><td>marimo</td><td><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></td><td>none</td></tr>
+<tr><td>MinIO console</td><td><a href="http://localhost:9001" target="_blank" rel="noopener">http://localhost:9001</a></td><td>admin / password</td></tr>
+</tbody>
+</table></div>
+<h2 id="where-the-labs-differ-from-the-deck">Where the labs differ from the deck</h2>
+<ul>
+<li><strong>D5-L1&#x27;s queries take seconds, not a cloud warehouse&#x27;s tens of seconds.</strong> MinIO on your laptop answers a file request in well under a millisecond, a cloud object store in tens; compare bytes and rows, which do not depend on it.</li>
+<li><strong>D5-L2&#x27;s alert pages no one.</strong> It is a Prometheus rule, shown on the Grafana dashboard; the laptops have no mail or chat to send it to.</li>
+<li><strong>D5-L3&#x27;s policy library is written for the lab:</strong> 40 short PDFs, generated by the notebook&#x27;s first cell. They are short enough that chunking by heading makes most of them one chunk, which the lab measures rather than hides.</li>
+<li><strong>D5-L3&#x27;s evaluation uses ragas&#x27;s ID-based metrics,</strong> which need no LLM: no model that could judge answers runs on a laptop without a network.</li>
+<li><strong>D5-L4&#x27;s grants are a rules file.</strong> Trino has no <code>GRANT</code> statement for Iceberg tables; its file-based access control is the rules the slide&#x27;s role grants become.</li>
+</ul>
+<p><strong>D5-L4&#x27;s API is on port 8000.</strong> If something on your laptop already uses it,
+<code>product-api</code> may not start, or may start with no error while <code>localhost:8000</code>
+reaches the other program. Check that <code>curl -s localhost:8000/health</code> prints
+<code>{&quot;status&quot;:&quot;ok&quot;}</code>; if it does not, free the port, or change the left-hand number in
+<code>docker-compose.yml</code>.</p>
+<h2 id="structure-of-each-lab">Structure of each lab</h2>
+<p>Each lab is a marimo notebook with three tiers, Baseline, Stretch and Aspirational, and each tier runs explore, then
+predict, then build. The sheet beside it says how to start and what must be true at the end.</p>
+<h2 id="end-of-the-day">End of the day</h2>
+<pre><code class="language-bash">docker compose --profile &#x27;*&#x27; stop</code></pre>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

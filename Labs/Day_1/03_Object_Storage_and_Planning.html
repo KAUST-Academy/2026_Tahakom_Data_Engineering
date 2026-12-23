@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D1-L3 · Measuring Small-Object Overhead</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a class="active" href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D1-L3 · Measuring Small-Object Overhead</h2>
+        <p>Day 1 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day1.html">&larr; Day 1</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 1 · 2, Modern Data Storage Technologies ·
+<strong>Systems</strong> MinIO, Trino
+<strong>Notebook</strong> <code>Labs/work/day1/d1_l3_objects.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>Treat an object store as what it is: a flat key namespace with no directories, where
+listing is an operation with a cost. Then point a query engine at it: count 2,000 tiny
+objects and one 48 MB file and see which costs more, and see what Trino can skip inside
+one large file and what it cannot.</p>
+<h2 id="start">Start</h2>
+<p>D1-L0 is complete and the <code>rides-lake</code> bucket exists. Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and
+open <code>day1/d1_l3_objects.py</code>. Three tiers, each <strong>explore, predict, build</strong>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>prove there are no directories; put a table over a prefix; read what Trino read</td><td>the small-file problem, in one query</td></tr>
+<tr><td>Stretch</td><td>find what a filter cannot skip, and what it can</td><td>the bytes your query really pays for</td></tr>
+<tr><td>Aspirational</td><td>fit the cost per object and price 100,000 of them</td><td>what a year of hourly partitions costs</td></tr>
+</tbody>
+</table></div>
+<p>The calls are yours: <code>boto3</code> against MinIO&#x27;s S3 API, and Trino&#x27;s DB-API cursor. The
+notebook builds a hidden set of reference objects and tables first (a few seconds) so
+that Explore works before you have built anything.</p>
+<p>Prefer the command line for the S3 half? The <code>mc</code> client is in the <code>minio</code> container,
+with the alias <code>local</code> already set:</p>
+<pre><code class="language-bash">docker compose exec minio mc ls --recursive local/rides-lake/
+docker compose exec trino trino          # the SQL half, interactively</code></pre>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, reload.</li>
+<li><strong>Trino says a table or schema is missing:</strong> re-run the notebook from the top; the reference engine recreates what it needs.</li>
+<li><strong><code>Execution</code> times look odd:</strong> the first query of a session is slower; run it twice.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<pre><code class="language-bash">docker compose exec trino trino --execute &quot;SELECT count(*) FROM hive.lake.trips_raw;&quot;</code></pre>
+<p>Expected <code>2964624</code> once step 3 of the baseline is done. (NYC TLC yellow taxi, January
+2024. If your count differs, TLC has republished the month: note your figure and use it
+for the rest of the day.)</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>Cloud Storage behaves identically: flat namespace, prefixes rather than directories,
+listing charged per operation in Class A. Everything in this lab transfers by swapping
+<code>s3://</code> for <code>gs://</code> and using the interoperability endpoint.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

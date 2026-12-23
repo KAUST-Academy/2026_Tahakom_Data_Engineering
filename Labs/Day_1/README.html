@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Advanced Data Engineering - Day 1 labs</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a class="active" href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>Advanced Data Engineering - Day 1 labs</h2>
+        <p>Day 1 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day1.html">&larr; Day 1</a></p>
+      <article class="lab-sheet">
+<p>Five labs, 50 minutes each, after a setup lab, on one Docker Compose stack. Each lab is
+a marimo notebook, opened at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> from <code>day1/</code>; its sheet is the
+way in. Work through them in order: each one assumes the previous one ran.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Lab</th><th>System</th><th>Time</th><th>File</th></tr></thead>
+<tbody>
+<tr><td>D1-L0</td><td>Lab environment setup, ending in a check notebook</td><td>all</td><td>30 min</td><td><a href="00_Lab_Environment_Setup.html">00_Lab_Environment_Setup.md</a></td></tr>
+<tr><td>D1-L1</td><td>Evaluating indexes and query plans</td><td>Postgres</td><td>50 min</td><td><a href="01_Indexes_and_Query_Plans.html">01_Indexes_and_Query_Plans.md</a></td></tr>
+<tr><td>D1-L2</td><td>Testing replication and failover</td><td>Postgres</td><td>50 min</td><td><a href="02_Replication_and_Failover.html">02_Replication_and_Failover.md</a></td></tr>
+<tr><td>D1-L3</td><td>Measuring object storage planning overhead</td><td>MinIO, Trino</td><td>50 min</td><td><a href="03_Object_Storage_and_Planning.html">03_Object_Storage_and_Planning.md</a></td></tr>
+<tr><td>D1-L4</td><td>Evaluating data layout performance</td><td>Spark, Trino</td><td>50 min</td><td><a href="04_Data_Layout_Experiment.html">04_Data_Layout_Experiment.md</a></td></tr>
+<tr><td>D1-L5</td><td>Modeling and traversing property graphs</td><td>Neo4j</td><td>50 min</td><td><a href="05_Model_and_Traverse_a_Graph.html">05_Model_and_Traverse_a_Graph.md</a></td></tr>
+</tbody>
+</table></div>
+<p>The graph bulk-loading lab that follows D1-L5 is taught on Day 2, as
+<a href="../Day_2/02_Graph_Bulk_Load_and_Projection.html">D2-L2</a>.</p>
+<h2 id="start-the-day">Start the day</h2>
+<p>From <code>Labs</code>:</p>
+<pre><code class="language-bash">docker compose --profile day1 up -d</code></pre>
+<p>That starts five services, <code>postgres</code>, <code>minio</code>, <code>trino</code>, <code>neo4j</code> and <code>marimo</code>, plus a
+one-shot <code>minio-init</code> that creates the bucket and exits. D1-L2 starts one more,
+<code>pg_replica</code>, by name. Budget <strong>8 GB</strong> of memory for Docker today; the Day 1 services
+idle at about 3.5 GB, and Spark in D1-L4 needs the rest.</p>
+<h2 id="datasets">Datasets</h2>
+<p><strong>NYC TLC yellow taxi, January 2024</strong> — about 3.0 million trips, 48 MB of Parquet.
+Public domain. Used by D1-L0 to D1-L4.</p>
+<p><strong>OpenFlights</strong> — 7,700 airports, 6,100 airlines, 67,000 routes. Open Database
+License. Used by D1-L5 and D2-L2.</p>
+<p>Both are downloaded by <code>Labs/data/fetch.sh</code>, run from <code>Labs</code>. Neither needs an
+account.</p>
+<h2 id="where-everything-lives">Where everything lives</h2>
+<p>Paths in the lab sheets start from the <code>Labs</code> folder, and every <code>docker compose</code>
+command is run from it.</p>
+<pre><code>Labs/                     ← run docker compose from here
+├── docker-compose.yml    one stack for the whole week
+├── Day_1/ … Day_5/       the lab sheets, and each day&#x27;s guide (README.md)
+├── data/                 fetch.sh, taxi Parquet, zone lookup, zone polygons  → /data
+├── import/               OpenFlights .dat files → Neo4j&#x27;s import directory
+├── seed/                 01_schema.sql, run once on first Postgres start
+├── trino/                Trino catalog properties, and D5-L4&#x27;s access rules
+├── marimo/               Dockerfile + pyproject.toml for the notebook image
+├── flink/                Dockerfile: Flink + the Kafka SQL connector
+├── postgres/             Dockerfile: Postgres + PostGIS and pgvector
+├── airflow/              Dockerfile: Airflow + the Trino provider and Soda Core
+├── prometheus/ grafana/  Day 5&#x27;s monitoring configuration
+└── work/                 the lab files, one folder per day  → /work
+    ├── day1/             the notebooks; helpers/ (their modules), scripts/ (Postgres load)
+    ├── day2/             notebooks, Flink SQL, the event and spatial generators
+    ├── day3/             the Airflow DAG (dags/), CDC config, Iceberg SQL
+    ├── day4/             the shared dataset, the catalog, contracts, privacy
+    └── day5/             benchmarks, SLOs, retrieval, the product&#x27;s interfaces</code></pre>
+<p>The stack is Compose v2 (Compose Specification, no <code>version:</code> key): <code>docker compose</code>,
+never <code>docker-compose</code>. Spark runs <code>local[*]</code> inside the <code>marimo</code> container; the
+standalone Spark cluster in the file (profile <code>spark</code>) is not used by any lab.</p>
+<h2 id="structure-of-each-lab">Structure of each lab</h2>
+<p>Every lab file has the same sections:</p>
+<ol>
+<li><strong>Objective</strong> — what the lab makes observable, and the session it belongs to</li>
+<li><strong>Before you start</strong> — what must already be running</li>
+<li><strong>Steps</strong> — numbered, every command given verbatim. A step marked <em>optional</em> can be skipped when time is short: nothing after it depends on it.</li>
+<li><strong>Verify</strong> — a command and the output you should see</li>
+<li><strong>Record</strong> — a table to fill in, which is what you discuss afterwards</li>
+<li><strong>Discuss</strong> and <strong>Stretch</strong> — questions for the debrief, and more for anyone who finishes early</li>
+</ol>
+<h2 id="what-day-1-leaves-behind">What Day 1 leaves behind</h2>
+<p>D1-L4 writes four Parquet layouts to <code>s3://rides-lake/</code> and registers them in Trino&#x27;s
+<code>hive.lake</code> schema; D1-L5 leaves the OpenFlights graph in Neo4j (D2-L2 resets and
+reloads it). Stop the stack at the end of the day with
+<code>docker compose --profile &#x27;*&#x27; stop</code>, not <code>down -v</code>: the volumes are what carry the
+week. The <code>--profile &#x27;*&#x27;</code> matters, because a plain <code>docker compose stop</code> leaves Neo4j
+running.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

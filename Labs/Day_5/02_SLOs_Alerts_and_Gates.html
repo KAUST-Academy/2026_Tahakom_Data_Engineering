@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D5-L2 · Green Runs, Late Data</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a class="active" href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D5-L2 · Green Runs, Late Data</h2>
+        <p>Day 5 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day5.html">&larr; Day 5</a></p>
+      <article class="lab-sheet">
+<p><em>A freshness promise, measured every minute: its SLO, the alert that wakes someone, and a gate that keeps it cheap.</em></p>
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 5 · 1, Performance Engineering and Observability · <strong>Systems</strong> Airflow, Prometheus, Grafana, Trino
+<strong>Notebook</strong> <code>Labs/work/day5/d5_l2_slo.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>A table loaded every 5 minutes promises data no more than 3 hours old. You turn that promise into Prometheus rules: a
+check every minute, a 99% SLO over 30 days and a burn-rate alert on two windows. You read a month of it, break the
+pipeline to see the alert fire, and block a change that makes a query read more.</p>
+<h2 id="start">Start</h2>
+<p>The Day 5 stack is up, <code>silver_trips_live</code> has been unpaused (the <a href="README.html">Day 5 lab guide</a>) and D5-L1 is done: the
+gate&#x27;s queries read <code>iceberg.perf.trips</code> as D5-L1 left it.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day5/d5_l2_slo.py</code>.</li>
+<li>Keep a terminal in <code>Labs</code>, an editor on <code>Labs/work/day5/</code>, Grafana at <strong><a href="http://localhost:3000/d/d5-l2-freshness" target="_blank" rel="noopener">http://localhost:3000/d/d5-l2-freshness</a></strong> and Airflow at <strong><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></strong> (no login).</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>write the check, its burn rates and the alert, and read a month</td><td>a promise you can measure</td></tr>
+<tr><td>Stretch</td><td>decide which incidents wake someone, then cause one</td><td>the 2 a.m. page</td></tr>
+<tr><td>Aspirational</td><td>block a change that makes a query read more</td><td>a bill that grows quietly</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps and the Discuss questions; this sheet is only the way in.</p>
+<p><strong>What you type, and what the notebook does.</strong> You write the alert rules and three PromQL queries, finish the gate&#x27;s
+comparison in <code>ci/perf_gate.py</code>, name the owner in <code>ci/gate.yml</code>, and run the <code>airflow</code>, <code>promtool</code> and gate commands in
+your terminal. The notebook loads your rules into Prometheus, asks Prometheus, Airflow and Trino what happened, and
+grades the gate. The checks of the past two months are <strong>made up</strong> and replayed, because nobody can watch 30 days in a
+lab.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>It says <code>silver_trips_live</code> has no watermark:</strong> unpause it and wait 5 minutes for its first run.</li>
+<li><strong>It says Prometheus does not answer:</strong> <code>docker compose --profile day5 up -d</code>.</li>
+<li><strong><code>airflow</code> prints <code>Skipping masking for a secret as it&#x27;s too short</code>,</strong> and <code>unpause</code> shows <code>is_paused</code> as <code>True</code>: both are harmless.</li>
+<li><strong>The gate says the table is not ready:</strong> build D5-L1&#x27;s layout with the <a href="01_Query_Optimization_Gains.html">D5-L1 guide</a>.</li>
+<li><p><strong>To start over:</strong> put the source back on time and the pipeline on, delete what you built, and start Prometheus empty:</p>
+<pre><code class="language-bash">docker compose exec airflow-scheduler airflow variables set upstream_delay_minutes 0
+docker compose exec airflow-scheduler airflow dags unpause silver_trips_live
+docker compose rm -sf prometheus &amp;&amp; docker volume rm adetc_promdata
+rm -f work/day5/rules/freshness.yml work/day5/tests/freshness_test.yml work/day5/ci/baseline.csv
+rm -f work/day5/replay/window.json work/day5/replay/freshness_30d.om
+docker compose --profile day5 up -d</code></pre>
+<p>Then undo your edits to the notebook, <code>ci/perf_gate.py</code> and <code>ci/gate.yml</code>.</p></li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>What must be true on any machine: <code>promtool test rules</code> passes your rules; the replayed month reads 99.62% good checks,
+165 bad minutes and 62% of the budget left; only the outage and the slow burn meet the alert&#x27;s condition;
+<code>FreshnessBudgetBurn</code> fires some twenty minutes after you stop the pipeline; your gate gets all six planted changes
+right and exits 1 on the pull request at 20%. Times, rows loaded and bytes differ a little from machine to machine.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>Cloud Monitoring holds SLOs with burn-rate alerting policies, and Managed Service for Prometheus runs PromQL rules like
+these. Cloud Composer is Airflow, so the DAG carries over. A CI gate over BigQuery compares the bytes a dry run reports,
+without running the query.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

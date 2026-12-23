@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D5-L1 · The Same 20,967 Trips</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a class="active" href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D5-L1 · The Same 20,967 Trips</h2>
+        <p>Day 5 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day5.html">&larr; Day 5</a></p>
+      <article class="lab-sheet">
+<p><em>A dashboard&#x27;s drill-down over eleven million trips, and four changes that decide what it reads.</em></p>
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 5 · 1, Performance Engineering and Observability · <strong>Systems</strong> Trino, Iceberg
+<strong>Notebook</strong> <code>Labs/work/day5/d5_l1_layouts.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>A query for every Lisbon trip of one day reads all of a table kept in 8,400 small files. You change the query, then the
+files, the partitioning and the sort order, one at a time, measure the bytes and rows Trino reads after each, and keep
+the record.</p>
+<h2 id="start">Start</h2>
+<p>The Day 5 stack is up and the Day 4 dataset is loaded (the <a href="README.html">Day 5 lab guide</a>).</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day5/d5_l1_layouts.py</code>. Its first cell builds the lab&#x27;s table, about a minute.</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>measure a query, name its columns, compact the files</td><td>the number you will be judged by</td></tr>
+<tr><td>Stretch</td><td>partition by day</td><td>what a query never has to open</td></tr>
+<tr><td>Aspirational</td><td>sort within each day</td><td>what one sort order cannot do</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps and the Discuss questions; this sheet is only the way in.</p>
+<p><strong>What you type, and what the notebook does.</strong> You write the measurement, the drill-down with named columns, and the
+statements that compact, partition and sort the table. The notebook runs them on Trino, measures each step three times,
+and records it in <code>work/day5/benchmark.csv</code>.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>It cannot set up:</strong> <code>docker compose --profile day5 up -d</code>; if the Day 4 data is missing, run step 4 of the <a href="../Day_4/README.html">Day 4 lab guide</a>.</li>
+<li><strong>A statement fails half-way, or you want to start over:</strong> press <strong>Reset the lab</strong>, which rebuilds the 8,400 files and clears the record. Then restart the kernel from the notebook&#x27;s menu.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>What must be true on any machine: every measurement returns 20,967 trips; the physical MB are about 725, 725, 128, 4.5
+and 1.0 after the baseline and each of the four changes; rows processed stay at 10,969,519 until the table is
+partitioned, then are about 166,000 and, sorted, 26,000. Elapsed times differ from machine to machine, and from run to
+run.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>BigQuery partitions by a date column and clusters by up to four others: the same two ideas, chosen when the table is
+made. It reports the bytes a query will read before you run it, and bills for them.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

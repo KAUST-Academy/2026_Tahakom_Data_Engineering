@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D3-L4 · Five hundred small files, and one bad DELETE</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a class="active" href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D3-L4 · Five hundred small files, and one bad DELETE</h2>
+        <p>Day 3 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day3.html">&larr; Day 3</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 3 · 2, Warehouses, Lakes and Lakehouses · <strong>Systems</strong> Iceberg (through Trino), MinIO
+<strong>Notebook</strong> <code>Labs/work/day3/d3_l4_maintenance.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>You write a day of one-a-minute batches into an Iceberg table and compact the files they leave. Then you delete a day by
+mistake and take it back, and finally run the maintenance job that ends your ability to. The trips are made up.</p>
+<h2 id="start">Start</h2>
+<p>The Day 3 stack is up (the <a href="README.html">Day 3 lab guide</a>), the Iceberg REST catalog included.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day3/d3_l4_maintenance.py</code>.</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>write 500 micro-batches, then compact them</td><td>the time every query spends before reading a row</td></tr>
+<tr><td>Stretch</td><td>delete a day by mistake, and roll it back</td><td>yesterday&#x27;s numbers</td></tr>
+<tr><td>Aspirational</td><td>expire old snapshots</td><td>the undo itself</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps, the Record table and the Discuss questions; this sheet is
+only the way in.</p>
+<p><strong>What you type, and what the notebook does.</strong> You write a function that lists the table&#x27;s folder with <code>boto3</code>, and the
+Trino statements that compact, delete, roll back and expire. The notebook writes the 500 batches for you (a minute or two)
+and times the queries.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>The 500 batches stop part way:</strong> press the button again; it drops the table and starts over.</li>
+<li><strong>A write fails with <code>500: Unknown failure</code>:</strong> the catalog&#x27;s database is locked. <code>docker compose restart iceberg-rest</code>, then run the statement again.</li>
+<li><strong>The delete or the expiry button refuses:</strong> the steps build on each other. It says which earlier one is missing.</li>
+<li><strong>To start over:</strong> press <strong>Reset the lab</strong>, then reload the page.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>What must be true on any machine: 500 batches leave 500 data files; after <code>optimize</code> the table lists one and the folder
+holds one more than before; after your <code>DELETE</code> the large file is still there, beside a delete file; the rollback brings back
+every row without writing one; and after expiry the folder holds only what the current snapshot lists, and Trino no longer
+knows the snapshot you ask to go back to. Times depend on the machine.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>BigQuery compacts its own storage, and keeps deleted data readable through <em>time travel</em> for a window you set between two
+and seven days. For an Iceberg table, check who compacts it and expires its snapshots: a table BigQuery manages is looked
+after, one that your own engines write is your job.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Advanced Data Engineering - Day 2 labs</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a class="active" href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>Advanced Data Engineering - Day 2 labs</h2>
+        <p>Day 2 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day2.html">&larr; Day 2</a></p>
+      <article class="lab-sheet">
+<p>Five labs, 50 minutes each, on the same Docker Compose stack as Day 1. Each lab is a
+marimo notebook, opened at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> from <code>day2/</code>; its sheet is the way
+in. D2-L5 also uses a terminal. Work through them in order.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Lab</th><th>System</th><th>Time</th><th>File</th></tr></thead>
+<tbody>
+<tr><td>D2-L1</td><td>Plans, AQE and skew</td><td>Spark</td><td>50 min</td><td><a href="01_Plans_AQE_and_Skew.html">01_Plans_AQE_and_Skew.md</a></td></tr>
+<tr><td>D2-L2</td><td>Bulk loading and projecting graphs</td><td>Neo4j</td><td>50 min</td><td><a href="02_Graph_Bulk_Load_and_Projection.html">02_Graph_Bulk_Load_and_Projection.md</a></td></tr>
+<tr><td>D2-L3</td><td>Which polygon is this point in?</td><td>PostGIS</td><td>50 min</td><td><a href="03_Point_in_Polygon.html">03_Point_in_Polygon.md</a></td></tr>
+<tr><td>D2-L4</td><td>Exact against H3, on many machines</td><td>Sedona on Spark</td><td>50 min</td><td><a href="04_Exact_vs_H3_Join.html">04_Exact_vs_H3_Join.md</a></td></tr>
+<tr><td>D2-L5</td><td>Data that never stops: partitions, windows and recovery</td><td>Kafka, Flink</td><td>50 min</td><td><a href="05_Kafka_and_Flink_Streaming.html">05_Kafka_and_Flink_Streaming.md</a></td></tr>
+</tbody>
+</table></div>
+<p>The order follows the day: Spark and the graph (D2-L1, D2-L2), then space (D2-L3, D2-L4),
+then streaming (D2-L5). D2-L2 is the graph lab Day 1 ends on: D1-L5 leaves the
+OpenFlights graph in Neo4j, and D2-L2 reloads it.</p>
+<h2 id="there-is-no-day-2-setup-lab">There is no Day 2 setup lab</h2>
+<p>From <code>Labs</code>:</p>
+<pre><code class="language-bash">docker compose --profile day2 up -d
+docker compose ps</code></pre>
+<p>That starts Day 1&#x27;s core services (<code>postgres</code>, <code>minio</code>, <code>trino</code>, <code>marimo</code>) and <code>neo4j</code>,
+plus <code>kafka</code>, <code>flink-jobmanager</code> and two TaskManagers. Wait until every line reads
+<code>healthy</code>.</p>
+<p>If you were not here for Day 1, run D1-L0 first: it pulls the images, downloads the
+datasets and loads Postgres. If you were, check the datasets are complete:</p>
+<pre><code class="language-bash">./data/fetch.sh</code></pre>
+<p><code>fetch.sh</code> downloads only what is missing. On a laptop that ran D1-L0, every file is
+already there, so it changes nothing and needs no network.</p>
+<p><strong>The notebook image.</strong> D2-L5 needs <code>confluent-kafka</code> in the <code>marimo</code> image, which the
+kit now carries. If you built that image before today, rebuild it once:</p>
+<pre><code class="language-bash">docker compose build marimo &amp;&amp; docker compose --profile day2 up -d marimo</code></pre>
+<p><strong>Memory.</strong> The Day 2 services idle at about 3 GB; Spark runs inside <code>marimo</code> and takes
+what a notebook asks for. Docker at <strong>10 GB</strong>, as D1-L0 set it, is plenty. Run one Spark
+notebook at a time: press its <strong>Stop</strong> button when you finish, which releases the memory
+and the Spark UI.</p>
+<h2 id="what-day-2-adds-to-the-stack">What Day 2 adds to the stack</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Service</th><th>Image</th><th>Ports</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td><code>kafka</code></td><td><code>apache/kafka:4.3.1</code></td><td>29092</td><td>D2-L5</td></tr>
+<tr><td><code>flink-jobmanager</code></td><td>built from <code>./flink</code></td><td>8081</td><td>D2-L5</td></tr>
+<tr><td><code>flink-taskmanager-1</code> / <code>-2</code></td><td>built from <code>./flink</code></td><td>-</td><td>D2-L5</td></tr>
+</tbody>
+</table></div>
+<p>Kafka runs in <strong>KRaft</strong> mode, so there is no ZooKeeper. The two TaskManagers have two
+slots each, four in total: D2-L5 uses all four on purpose, so that stopping a TaskManager
+has a visible consequence.</p>
+<p>The Flink image is built rather than pulled because the SQL client needs the Kafka
+connector jar on its classpath, and that jar is version-locked to the Flink minor
+release. See <code>Labs/flink/Dockerfile</code>.</p>
+<p>D2-L4 adds no service. Apache Sedona is in the <code>marimo</code> image already: the <code>apache-sedona</code>
+package, and the Sedona and GeoTools jars built for Spark 4.1 (see
+<code>Labs/marimo/Dockerfile</code>). It writes its inputs, trips and zones as GeoParquet, to MinIO
+under <code>rides-lake/geo/</code>.</p>
+<h2 id="the-web-interfaces-you-will-need-today">The web interfaces you will need today</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Service</th><th>URL</th><th>Login</th></tr></thead>
+<tbody>
+<tr><td>marimo notebooks</td><td><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></td><td>none</td></tr>
+<tr><td><strong>Spark UI</strong> (D2-L1, D2-L4)</td><td><a href="http://localhost:4040" target="_blank" rel="noopener">http://localhost:4040</a></td><td>none, only while a notebook holds a session</td></tr>
+<tr><td>Neo4j Browser (D2-L2)</td><td><a href="http://localhost:7474" target="_blank" rel="noopener">http://localhost:7474</a></td><td><code>neo4j</code> / <code>password</code></td></tr>
+<tr><td><strong>Flink dashboard</strong> (D2-L5)</td><td><a href="http://localhost:8081" target="_blank" rel="noopener">http://localhost:8081</a></td><td>none</td></tr>
+</tbody>
+</table></div>
+<h2 id="datasets">Datasets</h2>
+<p>Day 2 reuses Day 1&#x27;s <strong>NYC TLC yellow taxi, January 2024</strong> extract. The taxi data has no
+driver and no city column, so D2-L1 derives them: <code>city</code> is the real borough of the
+pickup zone, <code>driver_id</code> is a deterministic hash. D2-L2 reloads Day 1&#x27;s <strong>OpenFlights</strong>
+graph.</p>
+<p>D2-L3 and D2-L4 add the <strong>NYC TLC taxi zone shapefile</strong>, 263 real zone polygons. The trip
+extract has carried no latitude or longitude since 2016, so the labs generate pickup
+points <em>inside</em> the real polygons, weighted by each zone&#x27;s real pickup count. That gives
+the spatial join both realistic skew and a known correct answer to check against.</p>
+<p>D2-L5 builds its own stream from the same trips: 2,405 events, one hour of January 15th,
+written to <code>Labs/data/trip_events.jsonl</code> by <code>work/day2/scripts/d2_l5_make_events.py</code>.</p>
+<h2 id="where-everything-lives">Where everything lives</h2>
+<p>Every <code>docker compose</code> command runs from <code>Labs</code>, as on Day 1: Day 2 extends that one
+stack rather than adding a second.</p>
+<pre><code>Labs/                     ← run docker compose from here, as on Day 1
+├── docker-compose.yml
+├── flink/Dockerfile      Flink + the Kafka SQL connector
+├── data/                 taxi Parquet, zone lookup, zone polygons, trip_events.jsonl
+├── work/shared/          ade_lab.py, the helpers every notebook imports  → /work/shared
+└── work/day2/            Day 2&#x27;s lab files  → /work/day2
+    ├── d2_l1_aqe_skew.py         notebook, D2-L1
+    ├── d2_l2_graph.py            notebook, D2-L2
+    ├── d2_l3_pip.py              notebook, D2-L3
+    ├── d2_l4_h3.py               notebook, D2-L4
+    ├── d2_l5_streaming.py        notebook, D2-L5
+    ├── helpers/                  one engine module per notebook, and its recorded runs (*.json)
+    └── scripts/                  what the labs run outside the notebook: the zone loader,
+                                  the point generator, the event generator, and the
+                                  Flink SQL file D2-L5 writes</code></pre>
+<p>Compose mounts <code>Labs/work</code> into the containers at <code>/work</code>, so in marimo you will see a
+<code>day2/</code> folder, and every container path in these sheets starts <code>/work/day2/</code>. The
+notebooks hold the real API calls; the <code>helpers/</code> modules hold only plumbing, such as
+reading Spark&#x27;s own task numbers.</p>
+<h2 id="structure-of-each-lab">Structure of each lab</h2>
+<p>Same sections as Day 1:</p>
+<ol>
+<li><strong>Objective</strong> - what the lab makes observable, and the session it belongs to</li>
+<li><strong>Start</strong> - what must already be running, and how to open the notebook</li>
+<li><strong>The tiers</strong> - Baseline, Stretch and Aspirational, each running <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>. Predict first; open a 💡 fold last</li>
+<li><strong>Record</strong> and <strong>Discuss</strong> - in the notebook: a table to fill in, and the questions for the debrief</li>
+</ol>
+<h2 id="end-of-the-day">End of the day</h2>
+<pre><code class="language-bash">docker compose --profile &#x27;*&#x27; stop</code></pre>
+<p>The <code>--profile &#x27;*&#x27;</code> matters: a plain <code>docker compose stop</code> only stops the core services
+and leaves Neo4j, Kafka and Flink running. Use <code>stop</code>, not <code>down -v</code>: the volumes carry
+<code>trips</code> into Day 3.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

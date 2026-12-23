@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D5-L3 · Forty Policies, Twenty Questions</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a class="active" href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D5-L3 · Forty Policies, Twenty Questions</h2>
+        <p>Day 5 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day5.html">&larr; Day 5</a></p>
+      <article class="lab-sheet">
+<p><em>A support assistant answers from the platform&#x27;s policy library. Can it find the passage that answers?</em></p>
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 5 · 2, AI Data Engineering Platforms · <strong>Systems</strong> Postgres with pgvector,
+sentence-transformers, ragas
+<strong>Notebook</strong> <code>Labs/work/day5/d5_l3_retrieval.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>Forty short policies, written for this lab, are cut into chunks two ways, embedded and stored in Postgres. Twenty
+questions come with the passage that answers each one. You score what comes back for both cuts, then see what an access
+filter does to a search, why the embedding model is part of the index, and why a pipeline that re-runs needs a key.</p>
+<h2 id="start">Start</h2>
+<p>The Day 5 stack is up (the <a href="README.html">Day 5 lab guide</a>). The marimo container carries both embedding models, so the lab
+needs no network.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day5/d5_l3_retrieval.py</code>. Its first cell writes the 40 PDFs and builds both tables, under a minute.</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>measure what comes back, for both cuts</td><td>whether the answer reaches the model</td></tr>
+<tr><td>Stretch</td><td>filter by access, through the index</td><td>who sees what</td></tr>
+<tr><td>Aspirational</td><td>guard the model, key the chunks</td><td>an index that stays one index</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps and the Discuss questions; this sheet is only the way in.</p>
+<p><strong>What you type, and what the notebook does.</strong> You write the search, the test for a whole passage, the filtered search,
+the setting that gets the index&#x27;s rows back, the model guard and the chunk key. The notebook writes the PDFs, cuts and
+embeds them, runs your code against Postgres and scores it.</p>
+<h2 id="the-pieces-if-you-want-to-read-them">The pieces, if you want to read them</h2>
+<p><code>rag/corpus.py</code> holds the policies and the questions. <code>d5_l3_make_pdfs.py</code> writes the PDFs, <code>d5_l3_ingest.py</code> reads,
+cuts, embeds and stores them, <code>d5_l3_search.py</code> searches from the command line, and <code>d5_l3_evaluate.py</code> scores both
+tables:</p>
+<pre><code class="language-bash">docker compose exec marimo uv run python /work/day5/d5_l3_evaluate.py</code></pre>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>It cannot set up:</strong> <code>docker compose --profile day5 up -d</code>.</li>
+<li><strong>The tables hold the wrong rows, or you want to start over:</strong> press <strong>Reset the lab</strong>, which writes the PDFs again and rebuilds both tables. Then restart the kernel from the notebook&#x27;s menu.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>What must be true on any machine: table A holds 81 chunks and table B 41; the answer is whole in the top 5 for 16 of the
+20 questions with A and 20 with B; and through the index, with <code>hnsw.ef_search = 10</code> and the iterative scan off, the
+search for restricted chunks near a public one returns no rows.</p>
+<p>The iterative scan&#x27;s default depends on the pgvector version: off in 0.8, <code>strict_order</code> from 1.0, which the lab&#x27;s image
+holds. That is why the notebook sets it off before showing what it does.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>BigQuery and AlloyDB search vectors too, with the same three choices to make: how to cut the text, which model embeds
+it, and whether the filter runs before the search or after it.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

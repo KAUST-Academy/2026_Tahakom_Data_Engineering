@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D5-L4 · One Number, Three Doors</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a class="active" href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D5-L4 · One Number, Three Doors</h2>
+        <p>Day 5 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day5.html">&larr; Day 5</a></p>
+      <article class="lab-sheet">
+<p><em>Finance, a partner and the driver app ask how many trips New York had in December. Do they hear one answer?</em></p>
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 5 · 2, AI Data Engineering Platforms · <strong>Systems</strong> Trino, Airflow, MinIO,
+Postgres, FastAPI
+<strong>Notebook</strong> <code>Labs/work/day5/d5_l4_product.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>Publish <code>gold.trips_daily</code> through three interfaces under one contract: a Trino view under role grants, a scheduled
+Parquet export with a <code>_SUCCESS</code> marker, and an API served from a Postgres copy. Change a column&#x27;s type and see which
+consumers notice and which do not, write the check that says no, then make the change without breaking anyone.</p>
+<h2 id="start">Start</h2>
+<p>The Day 5 stack is up with the product API in it (the <a href="README.html">Day 5 lab guide</a>), and <code>gold.trips_daily</code> is the one
+Day 4 built.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day5/d5_l4_product.py</code>.</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>publish the product, then change a column&#x27;s type</td><td>who hears the same number</td></tr>
+<tr><td>Stretch</td><td>watch the next publication, write the compatibility check</td><td>who is told when it breaks</td></tr>
+<tr><td>Aspirational</td><td>make the change without breaking anyone</td><td>a product that can still change</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps and the Discuss questions; this sheet is only the way in.</p>
+<p><strong>What you type, and what the notebook does.</strong> You write the view, the compatibility check and the change that adds a
+column. The notebook runs them, publishes through the Airflow DAG and asks the three consumers and the status page.</p>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>URL</th></tr></thead>
+<tbody>
+<tr><td>Airflow</td><td><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></td></tr>
+<tr><td>The product API&#x27;s documentation</td><td><a href="http://localhost:8000/docs" target="_blank" rel="noopener">http://localhost:8000/docs</a></td></tr>
+<tr><td>MinIO&#x27;s console (admin, password)</td><td><a href="http://localhost:9001" target="_blank" rel="noopener">http://localhost:9001</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="the-pieces-if-you-want-to-read-them">The pieces, if you want to read them</h2>
+<p><code>contracts/trips_daily.yml</code> is the contract. <code>dags/trips_daily_publish.py</code> makes the two copies, <code>product_api.py</code>
+serves one of them, <code>d5_l4_consumers.py</code> is the three consumers, <code>d5_l4_status.py</code> the status page,
+<code>d5_l4_change.sql</code> the change, and <code>trino/security/</code> the grants.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>It cannot set up:</strong> <code>docker compose --profile day5 up -d</code>, and check that <code>curl -s localhost:8000/health</code> prints <code>{&quot;status&quot;:&quot;ok&quot;}</code>.</li>
+<li><strong>A publication does not finish:</strong> open the run of <code>trips_daily_publish</code> in Airflow and read its log.</li>
+<li><strong>The consumers disagree when they should not, or you want to start over:</strong> press <strong>Reset the lab</strong>, which puts <code>gold.trips_daily</code> back, drops the view and publishes. Then restart the kernel from the notebook&#x27;s menu.</li>
+</ul>
+<p><strong>Before you leave the lab</strong>, <code>gold.trips_daily</code> must be as the contract has it: the last button does that, and so does
+<strong>Reset the lab</strong>. The capstone uses the table.</p>
+<h2 id="verify">Verify</h2>
+<p>What must be true on any machine: the three consumers count 3,348,428 trips in New York in December 2023, and
+3,349,678 after the correction; after the type change and a publication, the view fails, the partner counts 0 trips and
+the API answers 500, while the DAG is green; with the added column instead, all three count the same again.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>BigQuery&#x27;s authorized views, a scheduled export to Cloud Storage and an API on Cloud Run are the same three interfaces,
+each with its own grants and its own freshness to publish.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Advanced Data Engineering - Day 4 labs</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a class="active" href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>Advanced Data Engineering - Day 4 labs</h2>
+        <p>Day 4 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day4.html">&larr; Day 4</a></p>
+      <article class="lab-sheet">
+<p>Four labs, 50 minutes each, on the same Docker Compose stack as Days 1 to 3.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Lab</th><th>System</th><th>Time</th><th>File</th></tr></thead>
+<tbody>
+<tr><td>D4-L1</td><td>One Question, Three Bills</td><td>Trino, Iceberg</td><td>50 min</td><td><a href="01_Query_Costs_and_Billing.html">01_Query_Costs_and_Billing.md</a></td></tr>
+<tr><td>D4-L2</td><td>Three Tenants, One Table</td><td>PostgreSQL</td><td>50 min</td><td><a href="02_Tenant_Isolation.html">02_Tenant_Isolation.md</a></td></tr>
+<tr><td>D4-L3</td><td>A Rename, a Unit and a Gate</td><td>Airflow, Soda Core, Trino, Marquez</td><td>50 min</td><td><a href="03_Data_Contracts.html">03_Data_Contracts.md</a></td></tr>
+<tr><td>D4-L4</td><td>Refused at One Door</td><td>Marquez, PostgreSQL, Trino, Iceberg</td><td>50 min</td><td><a href="04_Privacy_Controls.html">04_Privacy_Controls.md</a></td></tr>
+</tbody>
+</table></div>
+<h2 id="setup-once-about-two-minutes">Setup, once: about two minutes</h2>
+<p>From <code>Labs</code>:</p>
+<p><strong>1. Two more months of trips.</strong> Days 4 and 5 use November 2023 to January 2024.
+D1-L0 downloads all three; if <code>data/</code> has no <code>yellow_tripdata_2023-11.parquet</code>, get
+the two missing months now, 110 MB:</p>
+<pre><code class="language-bash">./data/fetch.sh day4</code></pre>
+<p><strong>2. Start Day 4.</strong></p>
+<pre><code class="language-bash">docker compose --profile day4 up -d</code></pre>
+<p>That starts the core services (<code>postgres</code>, <code>minio</code>, <code>trino</code>, <code>marimo</code>) plus Airflow,
+the Iceberg REST catalog, <code>statsd-exporter</code>, <code>marquez</code> and <code>marquez-web</code>, and two
+one-shots that exit 0: <code>minio-init</code>, which makes the buckets, and <code>airflow-init</code>,
+which creates the <code>airflow</code> and <code>marquez</code> databases. Wait until <code>docker compose ps</code> shows every long-running service <code>healthy</code>.</p>
+<p><strong>3. Close Day 3&#x27;s change data capture.</strong> D3-L2 left two things in Postgres:</p>
+<pre><code class="language-bash">docker compose exec postgres psql -U de -d rides \
+  -c &quot;SELECT slot_name, pg_drop_replication_slot(slot_name) FROM pg_replication_slots WHERE NOT active&quot; \
+  -c &quot;DROP PUBLICATION IF EXISTS rides_cdc_pub&quot;</code></pre>
+<ul>
+<li><strong>The replication slot.</strong> With Kafka Connect stopped, nothing reads it, and Postgres keeps every WAL file written since, for a reader that is not coming back. The query drops every slot nobody is reading, D1-L2&#x27;s <code>replica1</code> too if it is still there.</li>
+<li><strong>Debezium&#x27;s publication.</strong> It lists the two tables D3-L2 captured, and nothing reads it any more.</li>
+</ul>
+<p><strong>4. Build the shared dataset and load it</strong> (about 20 seconds):</p>
+<pre><code class="language-bash">docker compose exec marimo uv run python /work/day4/day4_build_dataset.py
+docker compose exec trino trino -f /work/day4/day4_setup.sql</code></pre>
+<p>The last lines, in any order:</p>
+<pre><code>      table       |   rows
+------------------+----------
+ bronze.trips_raw | 11131893
+ silver.trips     | 10969519
+ silver.drivers   |     9500
+ silver.riders    |   230000
+ gold.trips_daily |      184</code></pre>
+<p><strong>Memory.</strong> The Day 4 services idle at about <strong>6 GB</strong>: Trino 2.4 GB at first and 3.1
+to 3.6 GB once it has done some work (it is capped at 4 GB), Airflow 1.5 GB, Marquez
+0.5 GB. Keep Docker at <strong>10 GB</strong>, and do not leave
+Day 3&#x27;s Kafka running alongside.</p>
+<h2 id="the-shared-dataset">The shared dataset</h2>
+<p>From today the labs use the deck&#x27;s whole ride-hailing model, the <em>Shared Trip
+Dataset</em> and <em>Canonical Trip Schema</em> slides: one platform in two cities, <strong>101 =
+NYC</strong> and <strong>201 = Lisbon</strong>, with riders, drivers and trips.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Table</th><th>Rows</th><th>What</th></tr></thead>
+<tbody>
+<tr><td><code>iceberg.bronze.trips_raw</code></td><td>11,131,893</td><td>every trip as it arrived, in the source&#x27;s own shape</td></tr>
+<tr><td><code>iceberg.ref.cities</code></td><td>2</td><td>the two cities and their time zones</td></tr>
+<tr><td><code>iceberg.silver.trips</code></td><td>10,969,519</td><td>the canonical trip, partitioned by day: UTC times, kilometres, <code>DECIMAL(10,2)</code> fares</td></tr>
+<tr><td><code>iceberg.silver.drivers</code></td><td>9,500</td><td>with names and e-mail addresses (D4-L4)</td></tr>
+<tr><td><code>iceberg.silver.riders</code></td><td>230,000</td><td></td></tr>
+<tr><td><code>iceberg.gold.trips_daily</code></td><td>184</td><td>trips, fares and distance per day and city</td></tr>
+<tr><td><code>iceberg.ops.query_costs</code></td><td>view</td><td>what each recent query read, and how long it took (D4-L1)</td></tr>
+</tbody>
+</table></div>
+<p>The NYC trips are the real TLC trips of November 2023 to January 2024. <strong>Lisbon is
+synthetic</strong>: a 15% sample of the NYC trips, read as Lisbon local time, shorter and
+cheaper. Drivers and riders are synthetic too, and every e-mail address is at
+<code>example.com</code>, a domain reserved so that nothing is ever delivered to it. The
+builder is deterministic: every laptop gets the same rows.</p>
+<h2 id="what-day-4-adds">What Day 4 adds</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Service</th><th>Image</th><th>Port</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td><code>marquez</code></td><td><code>marquezproject/marquez:0.51.1</code></td><td><strong>5050</strong> (API)</td><td>D4-L3, D4-L4</td></tr>
+<tr><td><code>marquez-web</code></td><td><code>marquezproject/marquez-web:0.51.1</code></td><td><strong>3001</strong></td><td>D4-L3, D4-L4</td></tr>
+</tbody>
+</table></div>
+<p>Airflow, the Iceberg REST catalog and <code>statsd-exporter</code> are back from Day 3. The last
+(<code>prom/statsd-exporter:v0.31.0</code>, port 9102) has received Airflow&#x27;s metrics since
+then, for Day 5&#x27;s Prometheus. Airflow&#x27;s image,
+<code>adetc-airflow:3.3.1</code>, built in D1-L0, is Airflow 3.3.1 with the Trino provider, for
+D4-L3&#x27;s tasks, and Soda Core, for its quality gate. Airflow reads Day 4&#x27;s DAGs from
+<code>/opt/airflow/work/day4/dags</code>, a DAG bundle of its own beside Day 3&#x27;s.</p>
+<p><strong>Marquez</strong> is the catalog: datasets, their columns and tags, lineage down to the
+column, and quality results. It keeps its metadata in the labs&#x27; Postgres, in its own
+<code>marquez</code> database. Airflow sends it OpenLineage events for one DAG, D4-L3&#x27;s
+<code>silver_trips_publish</code>; D4-L4&#x27;s notebook registers the Postgres tables in it. On Apple Silicon its image runs under emulation, which is slower to start
+but fine at lab scale.</p>
+<h2 id="where-everything-lives">Where everything lives</h2>
+<pre><code>Labs/
+└── work/day4/                     Day 4&#x27;s lab files  → /work/day4
+    ├── day4_build_dataset.py      the shared dataset, as files in MinIO (setup)
+    ├── day4_setup.sql             loads it into Iceberg (setup)
+    ├── catalog.py                 reads and writes the catalog through Marquez&#x27;s API
+    ├── d4_l1_costs.py             D4-L1: the notebook
+    ├── d4_l2_tenants.py           D4-L2: the notebook
+    ├── d4_l3_contracts.py         D4-L3: the notebook
+    ├── contracts/ pipeline/ checks/ soda/ ci/ dags/
+    │                              D4-L3: the contract, the transform, the quality gate,
+    │                              the CI check and the DAG
+    ├── d4_l4_privacy.py           D4-L4: the notebook
+    ├── d4_l4_*.sql                D4-L4: the copies, the people, finance&#x27;s extract
+    └── helpers/                   the notebooks&#x27; plumbing, and D4-L4&#x27;s finder</code></pre>
+<h2 id="the-web-interfaces-you-will-need-today">The web interfaces you will need today</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Service</th><th>URL</th><th>Login</th></tr></thead>
+<tbody>
+<tr><td><strong>Airflow</strong> (D4-L3)</td><td><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></td><td>none - every visitor is an admin</td></tr>
+<tr><td><strong>Marquez</strong> (D4-L3, D4-L4)</td><td><a href="http://localhost:3001" target="_blank" rel="noopener">http://localhost:3001</a></td><td>none</td></tr>
+<tr><td>marimo</td><td><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></td><td>none</td></tr>
+<tr><td>MinIO console</td><td><a href="http://localhost:9001" target="_blank" rel="noopener">http://localhost:9001</a></td><td>admin / password</td></tr>
+</tbody>
+</table></div>
+<h2 id="what-the-kit-leaves-out">What the kit leaves out</h2>
+<ul>
+<li><strong>Marquez is the catalog; no OpenMetadata</strong>, which needs about 6 GB more memory (its server, a search engine and a database of its own). Marquez does what the labs ask of a catalog: lineage, quality results and tags. One DAG sends it lineage, D4-L3&#x27;s <code>silver_trips_publish</code>.</li>
+<li><strong>Marquez&#x27;s API is on port 5050</strong>, not its usual 5000, which macOS&#x27;s AirPlay receiver holds.</li>
+<li><strong>Bytes processed come from <code>system.runtime.tasks</code>.</strong> Trino&#x27;s <code>system.runtime.queries</code> has neither bytes nor elapsed time, so D4-L1 joins the two, as the <code>ops.query_costs</code> view does.</li>
+<li><strong><code>SodaScanOperator</code> is defined in D4-L3&#x27;s DAG</strong>, a few lines around Soda Core&#x27;s command line.</li>
+<li><strong>Soda Core is the only quality framework installed</strong>, in the Airflow image: Great Expectations and Deequ are compared in the lecture, not run.</li>
+<li><strong>Trino is capped at 4 GB</strong>, and a query at 1.5 GB, so that a heavy query fails on its own instead of running the Docker VM out of memory. A busy Trino sits close to that cap, which is why D4-L1 sends its eight concurrent scans from the notebook container rather than from eight Trino CLIs inside Trino&#x27;s.</li>
+</ul>
+<h2 id="structure-of-each-lab">Structure of each lab</h2>
+<p>Every lab is a marimo notebook; its sheet is only the way in. Same sections as Days 2 and 3:</p>
+<ol>
+<li><strong>Objective</strong> - what the lab makes observable, and the session it belongs to</li>
+<li><strong>Start</strong> - what must already be running, and how to open the notebook</li>
+<li><strong>The tiers</strong> - Baseline, Stretch and Aspirational, each running <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>. Predict first; open a 💡 fold last</li>
+<li><strong>Discuss</strong> - in the notebook: the questions for the debrief</li>
+</ol>
+<h2 id="what-day-4-leaves-for-day-5">What Day 4 leaves for Day 5</h2>
+<p>Leave the tables. At the end of the day:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Where</th><th>What</th><th>From</th></tr></thead>
+<tbody>
+<tr><td>Iceberg <code>silver.trips</code></td><td>rebuilt by the pipeline, with an added <code>tip_amount</code></td><td>D4-L3</td></tr>
+<tr><td>Iceberg <code>gold.trips_daily</code></td><td>rebuilt from it: same columns, 184 rows, in kilometres</td><td>D4-L3</td></tr>
+<tr><td><code>work/day4/</code></td><td>the contract at <code>1.1.0</code>, and your reconciliation check in <code>checks/</code></td><td>D4-L3</td></tr>
+<tr><td>Iceberg <code>cost</code>, <code>staging</code></td><td>D4-L1&#x27;s copies, the pipeline&#x27;s staged table</td><td>D4-L1, D4-L3</td></tr>
+<tr><td>Postgres <code>tenancy</code>, <code>tenancy_ref</code></td><td>the tenants&#x27; table and its reference copy</td><td>D4-L2</td></tr>
+<tr><td>Postgres <code>silver</code>, <code>bronze</code>, <code>security</code>, <code>audit</code>, <code>privacy_ref</code></td><td>the driver copies, their policies and the access log</td><td>D4-L4</td></tr>
+<tr><td>Postgres logins</td><td><code>ana</code>, <code>sam</code>, <code>ada</code>, made up for D4-L4</td><td>D4-L4</td></tr>
+</tbody>
+</table></div>
+<p>Day 5 builds on <code>silver.trips</code> and <code>gold.trips_daily</code>. If D4-L3 ended part way, undo your
+edits to its four files and run the Day 4 setup&#x27;s second command again: it rebuilds both.</p>
+<h2 id="further-reading">Further reading</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Topic</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Data Mesh</td><td>Zhamak Dehghani, <em>Data Mesh</em> (O&#x27;Reilly): the principles and platform chapters</td></tr>
+<tr><td>Kappa architecture</td><td>Jay Kreps, <em>Questioning the Lambda Architecture</em></td></tr>
+<tr><td>Pricing and reservations</td><td>cloud.google.com/bigquery/docs/reservations-intro</td></tr>
+<tr><td>Architecture patterns</td><td>cloud.google.com/architecture</td></tr>
+<tr><td>FinOps</td><td>finops.org</td></tr>
+<tr><td>Governance vocabulary</td><td>DAMA-DMBOK</td></tr>
+<tr><td>Lineage events</td><td>openlineage.io</td></tr>
+<tr><td>Data contracts</td><td>datacontract.com</td></tr>
+<tr><td>Quality frameworks</td><td>greatexpectations.io, soda.io</td></tr>
+<tr><td>Governance on GCP</td><td>cloud.google.com/dataplex/docs</td></tr>
+</tbody>
+</table></div>
+<h2 id="end-of-the-day">End of the day</h2>
+<pre><code class="language-bash">docker compose --profile &#x27;*&#x27; stop</code></pre>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

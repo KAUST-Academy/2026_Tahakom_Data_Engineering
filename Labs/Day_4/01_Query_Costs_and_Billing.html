@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D4-L1 · One Question, Three Bills</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a class="active" href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D4-L1 · One Question, Three Bills</h2>
+        <p>Day 4 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day4.html">&larr; Day 4</a></p>
+      <article class="lab-sheet">
+<p><em>Query costs across billing models: a full scan, a pruned scan and an aggregate.</em></p>
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 4 · 1, Cloud Data Platform Architecture · <strong>System</strong> Trino on Iceberg
+<strong>Notebook</strong> <code>Labs/work/day4/d4_l1_costs.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>You answer <em>revenue by city in January</em> three ways, read what each query processed, and price all three under per-byte and
+per-compute-second billing. Then you price keeping the aggregate up to date, run eight queries at once on one engine, and
+split the bill by team. The Lisbon trips are made up, and the prices are round illustrative figures.</p>
+<h2 id="start">Start</h2>
+<p>The Day 4 stack is up and the Day 4 setup is done (the <a href="README.html">Day 4 lab guide</a>).</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day4/d4_l1_costs.py</code>. The first time, it makes a flat copy of the trips (a few seconds).</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>ask the question three ways and read each query&#x27;s bytes</td><td>what a query is billed for</td></tr>
+<tr><td>Stretch</td><td>price the three, and what it costs to keep the aggregate</td><td>a design that saves money, or spends it</td></tr>
+<tr><td>Aspirational</td><td>run eight at once and split the bill by team</td><td>who pays for a shared engine</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps, the Record tables and the Discuss questions; this sheet
+is only the way in.</p>
+<p><strong>What you type, and what the notebook does.</strong> You write the queries, the query over Trino&#x27;s system tables that reads what
+each one processed, the pricing and break-even functions, the statement that rebuilds the aggregate, and the per-team
+bill. The notebook makes the flat copy, times the runs and starts the eight queries.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>It cannot set up:</strong> run step 4 of the <a href="README.html">Day 4 lab guide</a>.</li>
+<li><strong>A query&#x27;s figures are empty:</strong> Trino keeps a finished query for about 15 minutes. Press the button again.</li>
+<li><strong>Trino stops answering during the eight queries:</strong> <code>docker compose up -d trino</code>, wait a minute, press again.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>What must be true on any machine: the three queries return the same two rows; the pruned scan processes several times
+fewer bytes than the full scan, and the aggregate next to none; each copy of the eight uses about the CPU it used alone and
+waits longer. Times depend on the machine, and the full scan&#x27;s bytes by a few percent, because Trino lays the flat copy out
+a little differently each time it writes it.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>BigQuery&#x27;s on-demand pricing bills the logical bytes of the columns a query reads, after partition and cluster pruning,
+with a 10 MB minimum for each table; a reservation instead pays for slots, whatever the queries read. Its
+<code>INFORMATION_SCHEMA.JOBS</code> view records each job&#x27;s bytes, slot time and user, which is the table you built a small version
+of.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

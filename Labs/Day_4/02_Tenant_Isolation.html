@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D4-L2 · Three Tenants, One Table</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a class="active" href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D4-L2 · Three Tenants, One Table</h2>
+        <p>Day 4 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day4.html">&larr; Day 4</a></p>
+      <article class="lab-sheet">
+<p><em>Tenant isolation: row-level security, and the test that proves it.</em></p>
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 4 · 1, Cloud Data Platform Architecture · <strong>System</strong> PostgreSQL
+<strong>Notebook</strong> <code>Labs/work/day4/d4_l2_tenants.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>Three tenants share one trips table. You isolate them with row-level security, ask the table as each role that can reach
+it, and write the test a build would run after every change, graded by leaks planted on purpose. Then you add a reporting
+role and a fourth tenant without opening a door. The tenants are made up.</p>
+<h2 id="start">Start</h2>
+<p>The Day 4 stack is up (the <a href="README.html">Day 4 lab guide</a>), with Day 1&#x27;s trips in Postgres.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day4/d4_l2_tenants.py</code>. The first time, it builds the tenants&#x27; table (a few seconds).</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>isolate the tenants, and fail loudly when nobody says which one</td><td>one customer reading another&#x27;s trips</td></tr>
+<tr><td>Stretch</td><td>close the owner&#x27;s way round, and write the isolation test</td><td>the leak nobody tried</td></tr>
+<tr><td>Aspirational</td><td>add a reporting role and a fourth tenant without opening a door</td><td>the next reasonable request</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps, the Record table and the Discuss questions; this sheet
+is only the way in.</p>
+<p><strong>What you type, and what the notebook does.</strong> You write the policy function and the policies, the statements that hold
+the table&#x27;s owner to them, the isolation test with <code>psycopg</code>, the reporting policy and a tenant&#x27;s migration. The notebook
+builds the table and its reference copy, runs your statements, and plants the leaks your test is graded on.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>It says Day 1&#x27;s trips are not loaded:</strong> load them as in D1-L0.</li>
+<li><strong>A statement hangs:</strong> another session holds a lock on the table. <code>docker compose restart marimo</code>, and run it again.</li>
+<li><strong>To start over:</strong> press <strong>Reset the lab</strong>, then reload the page.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>What must be true on any machine: with your isolation, each tenant reads its own rows and none of the others&#x27;, and a
+forgotten tenant is an error; after your <code>FORCE</code>, your test passes a correct setup and fails every planted leak;
+<code>reporting</code> counts every trip with a fare and no tenant sees more than before; and the fourth tenant&#x27;s partition leaks to
+nobody.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>BigQuery has row-level security as <strong>row access policies</strong>, which grant rows to users and groups and combine the way
+Postgres&#x27;s permissive policies do: a user sees every row that any policy grants. It has no table-owner exemption of the same
+kind, but whoever can drop or change the policies can read what they protect, so keep that permission away from the
+application. Partitioned and clustered by <code>tenant_id</code>, a tenant&#x27;s query also scans only that tenant&#x27;s blocks.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

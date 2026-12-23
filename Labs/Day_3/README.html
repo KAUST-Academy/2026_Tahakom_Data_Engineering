@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Advanced Data Engineering - Day 3 labs</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a class="active" href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>Advanced Data Engineering - Day 3 labs</h2>
+        <p>Day 3 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day3.html">&larr; Day 3</a></p>
+      <article class="lab-sheet">
+<p>Four labs, 50 minutes each, on the same Docker Compose stack as Days 1 and 2. Each lab is a
+marimo notebook, opened at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> from <code>day3/</code>; its sheet is the way
+in. D3-L1 and D3-L2 also use an editor and a terminal. Work through them in order.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Lab</th><th>System</th><th>Time</th><th>File</th></tr></thead>
+<tbody>
+<tr><td>D3-L1</td><td>The same hour, twice</td><td>Airflow, Postgres</td><td>50 min</td><td><a href="01_Replayable_Hourly_Pipeline.html">01_Replayable_Hourly_Pipeline.md</a></td></tr>
+<tr><td>D3-L2</td><td>Changes into bronze, deletes included</td><td>Debezium, Kafka, Postgres</td><td>50 min</td><td><a href="02_CDC_into_Bronze.html">02_CDC_into_Bronze.md</a></td></tr>
+<tr><td>D3-L3</td><td>A driver who moved</td><td>Iceberg, Trino</td><td>50 min</td><td><a href="03_Type_2_Dimension.html">03_Type_2_Dimension.md</a></td></tr>
+<tr><td>D3-L4</td><td>Five hundred small files, and one bad DELETE</td><td>Iceberg, Trino</td><td>50 min</td><td><a href="04_Compaction_and_Rollback.html">04_Compaction_and_Rollback.md</a></td></tr>
+</tbody>
+</table></div>
+<p>One idea runs through the day: <strong>run it twice and get the same answer.</strong> D3-L1 and D3-L2
+are about pipelines that run again; D3-L3 and D3-L4 about tables that remember what they
+said before.</p>
+<h2 id="there-is-no-day-3-setup-lab">There is no Day 3 setup lab</h2>
+<p>From <code>Labs</code>:</p>
+<pre><code class="language-bash">docker compose --profile day3 up -d
+docker compose ps</code></pre>
+<p>That starts the core services (<code>postgres</code>, <code>minio</code>, <code>trino</code>, <code>marimo</code>) plus <code>kafka</code>,
+<code>airflow-apiserver</code>, <code>airflow-scheduler</code>, <code>airflow-dag-processor</code>, <code>kafka-connect</code>,
+<code>iceberg-rest</code> and <code>statsd-exporter</code>, and a one-shot <code>airflow-init</code> that creates
+Airflow&#x27;s database and exits 0. Wait until <code>docker compose ps</code> shows every long-running
+service <code>healthy</code>.</p>
+<p>If yesterday&#x27;s Flink or Neo4j containers are still running, stop them; Day 3 uses
+neither:</p>
+<pre><code class="language-bash">docker compose stop flink-jobmanager flink-taskmanager-1 flink-taskmanager-2 neo4j</code></pre>
+<p><strong>Memory.</strong> By the end of the day, with all four labs run, the Day 3 services held about
+<strong>8 GB</strong> on the course&#x27;s Linux test host: Trino 3 GB, the Iceberg catalog, Kafka and the
+Airflow scheduler about 1 GB each, Kafka Connect 0.8 GB. Give Docker at least <strong>10 GB</strong>,
+and do not run every profile at once on a machine that size.</p>
+<h2 id="what-day-3-adds-to-the-stack">What Day 3 adds to the stack</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Service</th><th>Image</th><th>Port</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td><code>airflow-apiserver</code></td><td><code>adetc-airflow:3.3.1</code></td><td><strong>8079</strong></td><td>D3-L1</td></tr>
+<tr><td><code>airflow-scheduler</code></td><td><code>adetc-airflow:3.3.1</code></td><td>-</td><td>D3-L1</td></tr>
+<tr><td><code>airflow-dag-processor</code></td><td><code>adetc-airflow:3.3.1</code></td><td>-</td><td>D3-L1</td></tr>
+<tr><td><code>kafka</code></td><td><code>apache/kafka:4.3.1</code></td><td>29092</td><td>D3-L2</td></tr>
+<tr><td><code>kafka-connect</code></td><td><code>quay.io/debezium/connect:3.6.2.Final</code></td><td>8083</td><td>D3-L2</td></tr>
+<tr><td><code>iceberg-rest</code></td><td><code>apache/iceberg-rest-fixture:1.10.1</code></td><td>8181</td><td>D3-L3, D3-L4</td></tr>
+<tr><td><code>statsd-exporter</code></td><td><code>prom/statsd-exporter:v0.31.0</code></td><td>9102</td><td>nothing today: it collects Airflow&#x27;s metrics for Day 5</td></tr>
+</tbody>
+</table></div>
+<p><code>adetc-airflow:3.3.1</code> is Airflow 3.3.1 with the Trino provider and Soda Core added,
+which Day 4 uses; D1-L0 built it.</p>
+<p>Airflow keeps its metadata in the <strong>same Postgres</strong> the labs use, in its own <code>airflow</code>
+database, and runs the LocalExecutor. Postgres has run <code>wal_level=logical</code> all week so
+that Debezium can decode its write-ahead log.</p>
+<p>The Iceberg REST catalog holds table pointers and MinIO holds the data and metadata
+files. <strong>Trino is the engine for both Iceberg labs</strong>: no Spark and no Delta Lake.</p>
+<h2 id="the-web-interfaces-you-will-need-today">The web interfaces you will need today</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Service</th><th>URL</th><th>Login</th></tr></thead>
+<tbody>
+<tr><td>marimo notebooks</td><td><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></td><td>none</td></tr>
+<tr><td><strong>Airflow</strong> (D3-L1)</td><td><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></td><td>none - every visitor is an admin</td></tr>
+<tr><td>Kafka Connect REST (D3-L2)</td><td><a href="http://localhost:8083" target="_blank" rel="noopener">http://localhost:8083</a></td><td>none</td></tr>
+<tr><td>Iceberg REST catalog</td><td><a href="http://localhost:8181" target="_blank" rel="noopener">http://localhost:8181</a></td><td>none</td></tr>
+<tr><td>MinIO console</td><td><a href="http://localhost:9001" target="_blank" rel="noopener">http://localhost:9001</a></td><td>admin / password</td></tr>
+</tbody>
+</table></div>
+<p>Airflow is on <strong>8079</strong> because Trino has owned 8080 since Day 1. Airflow works in <strong>UTC</strong>,
+three hours behind Riyadh.</p>
+<h2 id="where-everything-lives">Where everything lives</h2>
+<p>Every <code>docker compose</code> command runs from <code>Labs</code>, as on Days 1 and 2.</p>
+<pre><code>Labs/                     ← run docker compose from here
+├── work/shared/          ade_lab.py, the helpers every notebook imports  → /work/shared
+└── work/day3/            Day 3&#x27;s lab files  → /work/day3
+    ├── d3_l1_replay.py               notebook, D3-L1
+    ├── d3_l2_cdc.py                  notebook, D3-L2
+    ├── d3_l3_scd2.py                 notebook, D3-L3
+    ├── d3_l4_maintenance.py          notebook, D3-L4
+    ├── dags/trips_hourly.py          the Airflow DAG you edit, D3-L1
+    ├── day3_debezium_connector.json  the connector config you edit, D3-L2
+    ├── day3_cdc_source.sql           CDC source table, D3-L2
+    ├── day3_bronze_schema.sql        bronze tables, D3-L1
+    ├── d3_l3_scd2.sql                the made-up type 2 tables, D3-L3
+    ├── d3_l4_microbatches.sql        500 micro-batches, D3-L4
+    └── helpers/                      one engine module per notebook, and recorded runs (*.json)</code></pre>
+<p><code>Labs/work</code> is mounted at <code>/work</code> in marimo, postgres and trino, and at
+<code>/opt/airflow/work</code> in the Airflow containers, which read today&#x27;s DAGs from
+<code>/opt/airflow/work/day3/dags</code> (Days 4 and 5 add their own <code>dags/</code> folders). The notebooks
+hold the real API calls; the <code>helpers/</code> modules hold only plumbing.</p>
+<h2 id="structure-of-each-lab">Structure of each lab</h2>
+<p>Same sections as Days 1 and 2:</p>
+<ol>
+<li><strong>Objective</strong> - what the lab makes observable, and the session it belongs to</li>
+<li><strong>Start</strong> - what must already be running, and how to open the notebook</li>
+<li><strong>The tiers</strong> - Baseline, Stretch and Aspirational, each running <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>. Predict first; open a 💡 fold last</li>
+<li><strong>Record</strong> and <strong>Discuss</strong> - in the notebook: a table to fill in, and the questions for the debrief</li>
+</ol>
+<h2 id="what-day-3-leaves-for-day-4">What Day 3 leaves for Day 4</h2>
+<p>Leave the tables. At the end of the day they are:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Where</th><th>What</th><th>From</th></tr></thead>
+<tbody>
+<tr><td>Postgres <code>bronze</code></td><td><code>trips_staging</code>, <code>trips_append</code>, <code>trips_merge</code></td><td>D3-L1</td></tr>
+<tr><td>Postgres <code>bronze</code></td><td><code>cdc_trips_events</code>, and the view <code>cdc_trips_latest</code></td><td>D3-L2</td></tr>
+<tr><td>Postgres <code>public</code></td><td><code>cdc_trips</code>, <code>cdc_heartbeat</code>, <code>silver_trips</code></td><td>D3-L2</td></tr>
+<tr><td>Postgres</td><td>replication slot <code>rides_cdc_slot</code>, publication <code>rides_cdc_pub</code></td><td>D3-L2</td></tr>
+<tr><td>Iceberg <code>gold</code></td><td><code>dim_driver</code>, <code>driver_changes</code>, <code>fact_trip</code></td><td>D3-L3</td></tr>
+<tr><td>Iceberg <code>silver</code></td><td><code>trips_micro</code></td><td>D3-L4</td></tr>
+</tbody>
+</table></div>
+<p>Day 4&#x27;s setup drops the slot and the publication: once Kafka Connect stops, nothing reads
+the slot, and Postgres would keep every log file from then on. The publication lists only
+the two tables D3-L2 captured, <code>cdc_trips</code> and <code>cdc_heartbeat</code>. Day 4&#x27;s privacy lab
+registers the <code>bronze</code> tables in its catalog.</p>
+<p>Pause the DAG, <code>docker compose exec airflow-scheduler airflow dags pause trips_hourly</code>,
+or it goes on running every hour.</p>
+<h2 id="end-of-the-day">End of the day</h2>
+<pre><code class="language-bash">docker compose --profile &#x27;*&#x27; stop</code></pre>
+<p>The <code>--profile &#x27;*&#x27;</code> matters: a plain <code>docker compose stop</code> only stops the core services
+and leaves Kafka, Airflow and Kafka Connect running, and the replication slot in use.
+Use <code>stop</code>, not <code>down -v</code>: the volumes carry the week&#x27;s data.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

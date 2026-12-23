@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D2-L2 · Bulk loading and projecting graphs</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a class="active" href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D2-L2 · Bulk loading and projecting graphs</h2>
+        <p>Day 2 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day2.html">&larr; Day 2</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 2 · 1, Spark (its last lab) · <strong>System</strong> Neo4j, Graph Data Science
+<strong>Notebook</strong> <code>Labs/work/day2/d2_l2_graph.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>Load OpenFlights&#x27; 67,000 routes into Neo4j twice, once without a uniqueness constraint and once with it,
+and time both: the same Cypher, two orders of magnitude apart. Then copy the stored graph into memory
+(a Graph Data Science <em>projection</em>), and ask what a whole-graph algorithm is for: shortest path against
+plain Cypher, PageRank against counting routes, and what happens when the weight you give an algorithm cannot
+tell one path from another.</p>
+<h2 id="start">Start</h2>
+<p>D1-L5 is complete, so the OpenFlights files are in Neo4j&#x27;s import directory. The notebook empties the graph
+before each load, so it starts clean whatever state D1-L5 left it in.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day2/d2_l2_graph.py</code>.</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>load the routes with and without a constraint, and time both</td><td>the hook&#x27;s payoff</td></tr>
+<tr><td>Stretch</td><td>project the graph into memory; shortest path and PageRank against plain Cypher</td><td>what a projection costs and buys</td></tr>
+<tr><td>Aspirational</td><td>write the scores back; weight the graph by <code>stops</code></td><td>an answer that is right and useless</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps, the Record table and the Discuss
+questions; this sheet is only the way in.</p>
+<p>The builds are Cypher statements you write in the notebook and the notebook sends with the <code>neo4j</code> driver.
+The slow load takes about two minutes: it runs behind a button, and you can read on while it does.</p>
+<p><strong>Neo4j Browser</strong> at <strong><a href="http://localhost:7474" target="_blank" rel="noopener">http://localhost:7474</a></strong> (<code>neo4j</code> / <code>password</code>) runs any statement from the notebook,
+and draws results as a graph.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>&quot;already exists&quot; or a projection error:</strong> a projection named <code>flights</code> or <code>weighted</code> is left from an earlier run. The reset button at the top of the notebook drops every projection and empties the graph.</li>
+<li><strong>The slow load seems stuck:</strong> it is not. Watch it in Neo4j Browser with <code>MATCH ()-[r:ROUTE]-&gt;() RETURN count(r)</code>. It takes about two minutes on a laptop and up to three on a slower machine.</li>
+<li><strong>Neo4j is out of memory:</strong> check Docker has the 10 GB D1-L0 asked for.</li>
+<li><strong>Without the notebook:</strong> every statement runs in Neo4j Browser, one at a time. Start with <code>CREATE CONSTRAINT airport_iata IF NOT EXISTS FOR (a:Airport) REQUIRE a.iata IS UNIQUE;</code>, load as D1-L5 did, then <code>CALL gds.graph.project(&#x27;flights&#x27;, &#x27;Airport&#x27;, {ROUTE: {orientation: &#x27;NATURAL&#x27;}});</code>.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>At the end the notebook&#x27;s Record table lists your numbers. What must be true on any machine: the load
+with the constraint is far faster than the one without; the projection holds 6,072 nodes and 66,934
+relationships; PageRank and out-degree agree on the top airport and differ below it; 6,072 airports carry a
+<code>pagerank</code> property; the weighted route&#x27;s cost is 0.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>Neo4j AuraDS is the managed GDS offering, with these procedure names. For graphs that outgrow one machine, the
+same PageRank runs on Dataproc with Spark GraphFrames, with a very different cost profile.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D2-L3 · Which polygon is this point in?</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a class="active" href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D2-L3 · Which polygon is this point in?</h2>
+        <p>Day 2 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day2.html">&larr; Day 2</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 2 · 2, space · <strong>System</strong> PostGIS
+<strong>Notebook</strong> <code>Labs/work/day2/d2_l3_pip.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>Assign 99,498 taxi pickups to the 263 zone polygons three times and read the cost of each out of the plan:
+with no index (every point against every polygon), with a GiST index (boxes first, the exact test second), and
+against polygons cut into pieces. Then simplify the polygons and count what the speed-up cost you in wrong answers.</p>
+<p>On the way you load a shapefile yourself, in a terminal, and meet the mistake that raises no error: coordinates
+in feet, called degrees.</p>
+<h2 id="start">Start</h2>
+<p>The Day 2 stack is up (the <a href="README.html">Day 2 lab guide</a>), and <code>trips</code> is in Postgres from D1-L0.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day2/d2_l3_pip.py</code>.</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>load the polygons in a terminal; run the join with no index</td><td>the cost of testing every pair</td></tr>
+<tr><td>Stretch</td><td>add the GiST index; count the box candidates</td><td>the biggest single gain</td></tr>
+<tr><td>Aspirational</td><td>subdivide the polygons and check the answer; simplify them and count what you broke</td><td>a small real gain, and a bought one</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps, the Record table and the Discuss questions; this
+sheet is only the way in.</p>
+<p><strong>One step is a terminal command:</strong> <code>shp2pgsql</code>, in the <code>postgres</code> container, loads the shapefile as the table
+<code>zones_geom</code>. The notebook tells you which flag matters and checks the result. Everything else is SQL you write in the
+notebook.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong>The check says &quot;That is not New York&quot;:</strong> the load left the coordinates in feet. Drop the table (<code>docker compose exec postgres psql -U de -d rides -c &quot;DROP TABLE zones_geom CASCADE&quot;</code>) and load again, this time with the <code>-s 2263:4326</code> flag.</li>
+<li><strong>A build says it was &quot;already there, so skipped&quot;:</strong> an earlier run left a table or index with that name. The reset button at the top of the notebook drops what the lab builds.</li>
+<li><strong><code>shp2pgsql: command not found</code>:</strong> it lives inside the <code>postgres</code> container, so the command starts <code>docker compose exec postgres</code>. Check that <code>data/taxi_zones/</code> exists in <code>Labs</code> (<code>./data/fetch.sh</code> downloads it).</li>
+<li><strong>Without the notebook:</strong> <code>docker compose exec postgres psql -U de -d rides</code>, then <code>EXPLAIN (ANALYZE) SELECT z.locationid, count(*) FROM trip_points t JOIN zones_geom z ON ST_Contains(z.geom, t.pickup_geom) GROUP BY 1;</code></li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>The notebook&#x27;s Record table lists your three phases and what the simplified polygons broke. What must be true on any
+machine, whatever the timings: the index run is about ten times faster than the baseline; subdividing gains far less
+than the index did; the subdivided join matches every point to the zone it was generated in; simplifying does not.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>BigQuery GIS has no index to build: it clusters tables on a geography column, and the same two-phase filter and
+refine runs inside the engine. Cloud SQL for PostgreSQL runs PostGIS with the same plans.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

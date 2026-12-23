@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D3-L2 · Changes into bronze, deletes included</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a class="active" href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D3-L2 · Changes into bronze, deletes included</h2>
+        <p>Day 3 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day3.html">&larr; Day 3</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 3 · 1, Data Pipelines and Workflow Orchestration · <strong>Systems</strong> Debezium on Kafka
+Connect, Kafka, Postgres
+<strong>Notebook</strong> <code>Labs/work/day3/d3_l2_cdc.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>Debezium reads Postgres&#x27;s write-ahead log and publishes each change to a Kafka topic. First you register the connector and
+watch what it sends after being away. Then you land the events in bronze, merge them into silver, and write the test that
+notices what an upsert leaves behind. Last, you measure what the connector makes the source database keep, and fix it.</p>
+<h2 id="start">Start</h2>
+<p>The Day 3 stack is up (the <a href="README.html">Day 3 lab guide</a>), Kafka and Kafka Connect included.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day3/d3_l2_cdc.py</code>.</li>
+<li>Open <strong>a terminal</strong> in <code>Labs</code>, and <code>Labs/work/day3/day3_debezium_connector.json</code> in your editor. To be able to start over, keep a copy of the file as you got it: <code>cp work/day3/day3_debezium_connector.json work/day3/day3_debezium_connector.shipped</code>.</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>register the connector; pause it, change the source, resume it</td><td>what a consumer that was away gets to see</td></tr>
+<tr><td>Stretch</td><td>merge the events into silver, and write the test that checks it</td><td>a trip that should not be there</td></tr>
+<tr><td>Aspirational</td><td>measure what the connector makes Postgres keep, and fix it</td><td>the source database&#x27;s disk</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps, the Record table and the Discuss questions; this sheet is
+only the way in.</p>
+<p><strong>What you type, and what the notebook does.</strong> The connector&#x27;s settings are a JSON file you edit, and Kafka Connect is
+driven with <code>curl</code> against its REST API at <code>http://localhost:8083</code>. The notebook <em>watches</em>: it asks Connect what is running,
+reads the topic with a consumer and queries Postgres. Its buttons run the SQL printed next to them. Landing the topic in
+bronze is plumbing the notebook does for you: it consumes the whole topic, then <code>COPY</code>s the events bronze does not hold
+yet. In the notebook you write two queries: a test and a <code>MERGE</code>.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
+<li><strong><code>curl</code> cannot open the config file:</strong> run it from <code>Labs</code>; <code>@work/day3/...</code> is relative to it.</li>
+<li><strong>Registering answers with <code>400</code>:</strong> a setting is wrong or still <code>TODO</code>. The message names it.</li>
+<li><strong>Registering answers that <code>rides-cdc</code> already exists:</strong> one is registered already. To change it, use <code>PATCH</code> or <code>PUT</code> on <code>/connectors/rides-cdc/config</code>; to start over, use the notebook&#x27;s reset button.</li>
+<li><strong>The connector reads <code>RUNNING</code> but its task <code>FAILED</code>:</strong> <code>curl -s http://localhost:8083/connectors/rides-cdc/status</code> shows why. The notebook&#x27;s reset button removes the connector, its slot and its topics in an order that works.</li>
+<li><strong>A change does not reach the topic:</strong> the connector is paused, or has not polled yet. Check its status, then wait a few seconds.</li>
+<li><strong>The retained WAL does not come down with the heartbeat:</strong> Connect commits its position once a minute. Give it two or three minutes.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>The notebook&#x27;s Record table has your numbers next to the recorded ones. What must be true on any machine: trip 2001, inserted
+and deleted while the connector was paused, reaches the topic as a <code>c</code> and then a <code>d</code>; after the upsert, silver still holds
+trip 813; your test counts it, your merge removes it, and silver then matches the source; the slot&#x27;s retained WAL grows when
+<code>trips</code>, which is not captured, is updated, and falls only once the heartbeat has something to send back.</p>
+<p>Leave the connector running when you are done. At the end of the day stop the whole stack, as the Day 3 guide says.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>Datastream is the managed change-capture service: it reads the same logical log through a replication slot and a
+publication, and writes to BigQuery or Cloud Storage, and a stalled stream holds WAL on the source in the same way. For
+Debezium itself, run Kafka Connect beside Managed Service for Apache Kafka.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>

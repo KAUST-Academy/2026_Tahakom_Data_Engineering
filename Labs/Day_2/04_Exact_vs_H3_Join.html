@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>D2-L4 · Exact against H3, on many machines</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a class="active" href="../../day2.html">Day 2</a></li>
+          <li><a href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>D2-L4 · Exact against H3, on many machines</h2>
+        <p>Day 2 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day2.html">&larr; Day 2</a></p>
+      <article class="lab-sheet">
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 2 · 2, space · <strong>System</strong> Apache Sedona on Spark (in marimo)
+<strong>Notebook</strong> <code>Labs/work/day2/d2_l4_h3.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<h2 id="objective">Objective</h2>
+<p>Assign 2.95 million taxi pickups to the 263 zone polygons twice on Spark: exactly, with Sedona&#x27;s <code>ST_Contains</code>, and
+approximately, by joining H3 hexagon ids on equality. Compare the plans and the runtimes, count what the approximation gets
+wrong (trips lost, in the wrong zone, counted twice), and watch the error and the skew change with the grid&#x27;s resolution.</p>
+<p>D2-L3 did the exact version on one database. This is the same question on many machines, and the hot key is a hexagon.</p>
+<h2 id="start">Start</h2>
+<p>The Day 2 stack is up (the <a href="README.html">Day 2 lab guide</a>). Stop D2-L1&#x27;s Spark session first (its <strong>Stop Spark</strong> button, or close
+its tab): two live sessions in one container fight over port 4040 and over memory.</p>
+<ol>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day2/d2_l4_h3.py</code>. The first run builds two GeoParquet inputs in MinIO under <code>rides-lake/geo/</code> (about 20 seconds); later runs find them.</li>
+<li>Open <strong><a href="http://localhost:4040" target="_blank" rel="noopener">http://localhost:4040</a></strong> in a second tab: the Spark UI, while the notebook holds its session.</li>
+<li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>You</th><th>Stakes</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td>the exact join; then with the broadcast off</td><td>the operator that appears when neither side is small</td></tr>
+<tr><td>Stretch</td><td>the H3 equality join; count lost, wrong and doubled trips</td><td>what an equality join costs in correctness</td></tr>
+<tr><td>Aspirational</td><td>one cell per zone, three resolutions, the hot cell in the UI</td><td>accuracy against cell size</td></tr>
+</tbody>
+</table></div>
+<p>Predict first, open a 💡 fold last. The notebook holds the steps, the Record table and the Discuss questions; this sheet is only
+the way in. Everything you write is Spark SQL, sent to the session the notebook holds; nothing is typed in a terminal.</p>
+<h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
+<ul>
+<li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page. A restart ends the Spark session.</li>
+<li><strong>The Spark UI is on a different port:</strong> an earlier notebook still holds a session. Stop it (its <strong>Stop Spark</strong> button).</li>
+<li><strong>A run says the inputs are missing or wrong:</strong> delete them and run the notebook from the top: <code>docker compose exec minio mc rm -r --force local/rides-lake/geo</code>.</li>
+<li><strong>The container runs out of memory:</strong> check Docker has the 10 GB D1-L0 asked for, and that Neo4j&#x27;s projections are dropped (D2-L2&#x27;s clean-up) and its notebooks stopped.</li>
+</ul>
+<h2 id="verify">Verify</h2>
+<p>The notebook&#x27;s Record table lists your runs. What must be true on any machine, whatever the timings: the exact join runs as a
+<code>BroadcastIndexJoin</code> and, with the broadcast off, as a <code>RangeJoin</code> many times slower, with identical counts; the H3 join runs as
+an ordinary hash join; one cell per zone removes the double counting; and the share of trips in the wrong zone falls with every step
+to a finer resolution.</p>
+<h2 id="on-gcp">On GCP</h2>
+<p>BigQuery GIS and Dataproc with Sedona both run spatial joins; BigQuery plans the cell-filter-then-refine join itself, with no hand-built
+H3 mapping. The H3 error counts here are about this approximation, not about either service.</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>
