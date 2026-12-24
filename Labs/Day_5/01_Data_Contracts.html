@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>D4-L3 · A Rename, a Unit and a Gate</title>
+  <title>D5-L1 · A Rename, a Unit and a Gate</title>
 
   <!-- CSS Files -->
   <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
@@ -32,8 +32,8 @@
           <li><a href="../../day1.html">Day 1</a></li>
           <li><a href="../../day2.html">Day 2</a></li>
           <li><a href="../../day3.html">Day 3</a></li>
-          <li><a class="active" href="../../day4.html">Day 4</a></li>
-          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a class="active" href="../../day5.html">Day 5</a></li>
           <li><a href="../../extra.html">Extra</a></li>
         </ul>
         <i class="bi bi-list mobile-nav-toggle"></i>
@@ -45,26 +45,26 @@
   <main id="main">
     <div class="breadcrumbs">
       <div class="container">
-        <h2>D4-L3 · A Rename, a Unit and a Gate</h2>
-        <p>Day 4 · Lab sheet</p>
+        <h2>D5-L1 · A Rename, a Unit and a Gate</h2>
+        <p>Day 5 · Lab sheet</p>
       </div>
     </div>
 
     <div class="container mb-5">
-      <p class="sheet-back"><a href="../../day4.html">&larr; Day 4</a></p>
+      <p class="sheet-back"><a href="../../day5.html">&larr; Day 5</a></p>
       <article class="lab-sheet">
 <p><em>Data contracts: check the change before it ships, and the data before it is published.</em></p>
-<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 4 · 2, Data Governance, Security and Quality · <strong>Systems</strong> Airflow, Soda Core, Trino, Marquez
-<strong>Notebook</strong> <code>Labs/work/day4/d4_l3_contracts.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 5 · 1, Data Quality and Observability · <strong>Systems</strong> Airflow, Soda Core, Trino, Marquez
+<strong>Notebook</strong> <code>Labs/work/day5/d5_l1_contracts.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
 <h2 id="objective">Objective</h2>
 <p>A dashboard&#x27;s table is built from <code>silver.trips</code>, which promises its columns in a data contract and is published only
 through a quality gate. Three changes are on their way to production. You write what should stop them, and find out what
 each check can see.</p>
 <h2 id="start">Start</h2>
-<p>The Day 4 stack is up and the Day 4 setup is done (the <a href="README.html">Day 4 lab guide</a>).</p>
+<p>The Day 5 stack is up (the <a href="README.html">Day 5 lab guide</a>), with Day 4&#x27;s dataset loaded.</p>
 <ol>
-<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day4/d4_l3_contracts.py</code>.</li>
-<li>Keep a terminal in <code>Labs</code>, an editor on <code>Labs/work/day4/</code>, and Airflow at <strong><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></strong> (no login).</li>
+<li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day5/d5_l1_contracts.py</code>.</li>
+<li>Keep a terminal in <code>Labs</code>, an editor on <code>Labs/work/day5/</code>, and Airflow at <strong><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></strong> (no login).</li>
 <li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
 </ol>
 <div class="table-wrap"><table>
@@ -82,7 +82,7 @@ Airflow and the catalog what happened.</p>
 <h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
 <ul>
 <li><strong>It will not open, or a cell is stuck:</strong> <code>docker compose restart marimo</code>, then reload the page.</li>
-<li><strong>It says the Day 4 data is not loaded:</strong> run step 4 of the <a href="README.html">Day 4 lab guide</a>.</li>
+<li><strong>It says the Day 4 data is not loaded:</strong> run step 4 of the <a href="../Day_4/README.html">Day 4 lab guide</a>.</li>
 <li><strong>Airflow does not know <code>silver_trips_publish</code>:</strong> wait a minute after starting the stack, then <code>docker compose ps airflow-scheduler airflow-dag-processor</code> must say <code>healthy</code>.</li>
 <li><strong><code>airflow</code> prints <code>Skipping masking for a secret as it&#x27;s too short</code>,</strong> and <code>unpause</code> shows <code>is_paused</code> as <code>True</code>: both are harmless.</li>
 <li><p><strong>To start over:</strong> undo your edits to the four files, then rebuild <code>silver.trips</code> and <code>gold.trips_daily</code>:</p>

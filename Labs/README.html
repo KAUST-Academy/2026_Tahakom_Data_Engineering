@@ -74,8 +74,8 @@ details; in short:</p>
 <li>WSL gives Docker at most <strong>half the laptop&#x27;s memory</strong> unless told otherwise, and Docker Desktop&#x27;s memory setting does not apply. Set it in <code>C:\Users\&lt;you&gt;\.wslconfig</code> (D1-L0 shows how). A laptop with less than 16 GB cannot give Docker the 10 GB Days 2 to 5 need.</li>
 <li><strong>No Docker Desktop?</strong> Docker Engine installed inside Ubuntu runs the labs the same way; D1-L0 shows how.</li>
 </ul>
-<p>Every image except Marquez&#x27;s (Day 4) has a native <code>arm64</code> build, so Apple Silicon
-runs the week without emulation, Day 4&#x27;s catalog aside.</p>
+<p>Every image except Marquez&#x27;s (Days 4 and 5) has a native <code>arm64</code> build, so Apple Silicon
+runs the week without emulation, the data catalog aside.</p>
 <h2 id="folder-layout">Folder layout</h2>
 <pre><code>Labs/                     ← run docker compose from here
 ├── docker-compose.yml    one stack for the whole week
@@ -101,8 +101,8 @@ it uses:</p>
 <tr><td><code>day1</code></td><td>+ <code>neo4j</code></td></tr>
 <tr><td><code>day2</code></td><td>+ <code>neo4j</code>, <code>kafka</code>, <code>flink-jobmanager</code>, two Flink TaskManagers</td></tr>
 <tr><td><code>day3</code></td><td>+ <code>kafka</code>, <code>kafka-connect</code>, the three Airflow services, <code>iceberg-rest</code>, <code>statsd-exporter</code></td></tr>
-<tr><td><code>day4</code></td><td>+ the three Airflow services, <code>iceberg-rest</code>, <code>statsd-exporter</code>, <code>marquez</code>, <code>marquez-web</code></td></tr>
-<tr><td><code>day5</code></td><td>+ the three Airflow services, <code>iceberg-rest</code>, <code>statsd-exporter</code>, <code>prometheus</code>, <code>grafana</code>, <code>product-api</code></td></tr>
+<tr><td><code>day4</code></td><td>+ <code>iceberg-rest</code>, <code>marquez</code>, <code>marquez-web</code></td></tr>
+<tr><td><code>day5</code></td><td>+ the three Airflow services, <code>iceberg-rest</code>, <code>statsd-exporter</code>, <code>marquez</code>, <code>marquez-web</code>, <code>prometheus</code>, <code>grafana</code>, <code>product-api</code></td></tr>
 <tr><td><code>replica</code></td><td><code>pg_replica</code>, which D1-L2 starts by name</td></tr>
 </tbody>
 </table></div>
@@ -132,7 +132,7 @@ tells you to, or when you want to start the week again.</p>
 <tr><td>Kafka Connect REST</td><td><a href="http://localhost:8083" target="_blank" rel="noopener">http://localhost:8083</a></td><td>none</td></tr>
 <tr><td>Airflow</td><td><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></td><td>none</td></tr>
 <tr><td>Iceberg REST catalog</td><td><a href="http://localhost:8181" target="_blank" rel="noopener">http://localhost:8181</a></td><td>none</td></tr>
-<tr><td>Marquez, the catalog (Day 4)</td><td><a href="http://localhost:3001" target="_blank" rel="noopener">http://localhost:3001</a></td><td>none</td></tr>
+<tr><td>Marquez, the catalog (Days 4 and 5)</td><td><a href="http://localhost:3001" target="_blank" rel="noopener">http://localhost:3001</a></td><td>none</td></tr>
 <tr><td>Grafana (Day 5)</td><td><a href="http://localhost:3000" target="_blank" rel="noopener">http://localhost:3000</a></td><td>none</td></tr>
 <tr><td>Prometheus (Day 5)</td><td><a href="http://localhost:9090" target="_blank" rel="noopener">http://localhost:9090</a></td><td>none</td></tr>
 <tr><td>The product API (Day 5)</td><td><a href="http://localhost:8000/docs" target="_blank" rel="noopener">http://localhost:8000/docs</a></td><td>none</td></tr>

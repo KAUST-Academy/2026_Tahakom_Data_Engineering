@@ -54,15 +54,15 @@
       <p class="sheet-back"><a href="../../day5.html">&larr; Day 5</a></p>
       <article class="lab-sheet">
 <p><em>A freshness promise, measured every minute: its SLO, the alert that wakes someone, and a gate that keeps it cheap.</em></p>
-<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 5 · 1, Performance Engineering and Observability · <strong>Systems</strong> Airflow, Prometheus, Grafana, Trino
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 5 · 1, Data Quality and Observability · <strong>Systems</strong> Airflow, Prometheus, Grafana, Trino
 <strong>Notebook</strong> <code>Labs/work/day5/d5_l2_slo.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
 <h2 id="objective">Objective</h2>
 <p>A table loaded every 5 minutes promises data no more than 3 hours old. You turn that promise into Prometheus rules: a
 check every minute, a 99% SLO over 30 days and a burn-rate alert on two windows. You read a month of it, break the
 pipeline to see the alert fire, and block a change that makes a query read more.</p>
 <h2 id="start">Start</h2>
-<p>The Day 5 stack is up, <code>silver_trips_live</code> has been unpaused (the <a href="README.html">Day 5 lab guide</a>) and D5-L1 is done: the
-gate&#x27;s queries read <code>iceberg.perf.trips</code> as D5-L1 left it.</p>
+<p>The Day 5 stack is up, <code>silver_trips_live</code> has been unpaused (the <a href="README.html">Day 5 lab guide</a>) and D4-L2 is done: the
+gate&#x27;s queries read <code>iceberg.perf.trips</code> as yesterday&#x27;s lab left it.</p>
 <ol>
 <li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day5/d5_l2_slo.py</code>.</li>
 <li>Keep a terminal in <code>Labs</code>, an editor on <code>Labs/work/day5/</code>, Grafana at <strong><a href="http://localhost:3000/d/d5-l2-freshness" target="_blank" rel="noopener">http://localhost:3000/d/d5-l2-freshness</a></strong> and Airflow at <strong><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></strong> (no login).</li>
@@ -88,7 +88,7 @@ lab.</p>
 <li><strong>It says <code>silver_trips_live</code> has no watermark:</strong> unpause it and wait 5 minutes for its first run.</li>
 <li><strong>It says Prometheus does not answer:</strong> <code>docker compose --profile day5 up -d</code>.</li>
 <li><strong><code>airflow</code> prints <code>Skipping masking for a secret as it&#x27;s too short</code>,</strong> and <code>unpause</code> shows <code>is_paused</code> as <code>True</code>: both are harmless.</li>
-<li><strong>The gate says the table is not ready:</strong> build D5-L1&#x27;s layout with the <a href="01_Query_Optimization_Gains.html">D5-L1 guide</a>.</li>
+<li><strong>The gate says the table is not ready:</strong> build D4-L2&#x27;s layout, about a minute, with the four commands in the <a href="README.html#if-you-did-not-finish-d4-l2">Day 5 lab guide</a>.</li>
 <li><p><strong>To start over:</strong> put the source back on time and the pipeline on, delete what you built, and start Prometheus empty:</p>
 <pre><code class="language-bash">docker compose exec airflow-scheduler airflow variables set upstream_delay_minutes 0
 docker compose exec airflow-scheduler airflow dags unpause silver_trips_live

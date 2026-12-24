@@ -58,8 +58,8 @@
 <thead><tr><th>ID</th><th>Lab</th><th>System</th><th>Time</th><th>File</th></tr></thead>
 <tbody>
 <tr><td>D4-L1</td><td>One Question, Three Bills</td><td>Trino, Iceberg</td><td>50 min</td><td><a href="01_Query_Costs_and_Billing.html">01_Query_Costs_and_Billing.md</a></td></tr>
-<tr><td>D4-L2</td><td>Three Tenants, One Table</td><td>PostgreSQL</td><td>50 min</td><td><a href="02_Tenant_Isolation.html">02_Tenant_Isolation.md</a></td></tr>
-<tr><td>D4-L3</td><td>A Rename, a Unit and a Gate</td><td>Airflow, Soda Core, Trino, Marquez</td><td>50 min</td><td><a href="03_Data_Contracts.html">03_Data_Contracts.md</a></td></tr>
+<tr><td>D4-L2</td><td>The Same 20,967 Trips</td><td>Trino, Iceberg</td><td>50 min</td><td><a href="02_Query_Optimization_Gains.html">02_Query_Optimization_Gains.md</a></td></tr>
+<tr><td>D4-L3</td><td>Three Tenants, One Table</td><td>PostgreSQL</td><td>50 min</td><td><a href="03_Tenant_Isolation.html">03_Tenant_Isolation.md</a></td></tr>
 <tr><td>D4-L4</td><td>Refused at One Door</td><td>Marquez, PostgreSQL, Trino, Iceberg</td><td>50 min</td><td><a href="04_Privacy_Controls.html">04_Privacy_Controls.md</a></td></tr>
 </tbody>
 </table></div>
@@ -71,10 +71,11 @@ the two missing months now, 110 MB:</p>
 <pre><code class="language-bash">./data/fetch.sh day4</code></pre>
 <p><strong>2. Start Day 4.</strong></p>
 <pre><code class="language-bash">docker compose --profile day4 up -d</code></pre>
-<p>That starts the core services (<code>postgres</code>, <code>minio</code>, <code>trino</code>, <code>marimo</code>) plus Airflow,
-the Iceberg REST catalog, <code>statsd-exporter</code>, <code>marquez</code> and <code>marquez-web</code>, and two
-one-shots that exit 0: <code>minio-init</code>, which makes the buckets, and <code>airflow-init</code>,
-which creates the <code>airflow</code> and <code>marquez</code> databases. Wait until <code>docker compose ps</code> shows every long-running service <code>healthy</code>.</p>
+<p>That starts the core services (<code>postgres</code>, <code>minio</code>, <code>trino</code>, <code>marimo</code>) plus the Iceberg
+REST catalog, <code>marquez</code> and <code>marquez-web</code>, and two one-shots that exit 0: <code>minio-init</code>,
+which makes the buckets, and <code>airflow-init</code>, which creates the <code>marquez</code> database.
+Airflow itself has the day off, and is back on Day 5. If Day 3&#x27;s Airflow is still
+running, stop everything first: <code>docker compose --profile &#x27;*&#x27; stop</code>. Wait until <code>docker compose ps</code> shows every long-running service <code>healthy</code>.</p>
 <p><strong>3. Close Day 3&#x27;s change data capture.</strong> D3-L2 left two things in Postgres:</p>
 <pre><code class="language-bash">docker compose exec postgres psql -U de -d rides \
   -c &quot;SELECT slot_name, pg_drop_replication_slot(slot_name) FROM pg_replication_slots WHERE NOT active&quot; \
@@ -94,10 +95,10 @@ docker compose exec trino trino -f /work/day4/day4_setup.sql</code></pre>
  silver.drivers   |     9500
  silver.riders    |   230000
  gold.trips_daily |      184</code></pre>
-<p><strong>Memory.</strong> The Day 4 services idle at about <strong>6 GB</strong>: Trino 2.4 GB at first and 3.1
-to 3.6 GB once it has done some work (it is capped at 4 GB), Airflow 1.5 GB, Marquez
-0.5 GB. Keep Docker at <strong>10 GB</strong>, and do not leave
-Day 3&#x27;s Kafka running alongside.</p>
+<p><strong>Memory.</strong> The Day 4 services start at about <strong>3 GB</strong> and idle at <strong>4 to 5.5 GB</strong> after the
+labs. Most of it is Trino, which is capped at 4 GB. The peak comes in D4-L2: 6.7 GB on the
+test Mac, and about 1 GB more on a laptop with many cores. Keep Docker at <strong>10 GB</strong>, and do not leave Day 3&#x27;s Kafka or
+Airflow running alongside.</p>
 <h2 id="the-shared-dataset">The shared dataset</h2>
 <p>From today the labs use the deck&#x27;s whole ride-hailing model, the <em>Shared Trip
 Dataset</em> and <em>Canonical Trip Schema</em> slides: one platform in two cities, <strong>101 =
@@ -123,20 +124,15 @@ builder is deterministic: every laptop gets the same rows.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Service</th><th>Image</th><th>Port</th><th>Used by</th></tr></thead>
 <tbody>
-<tr><td><code>marquez</code></td><td><code>marquezproject/marquez:0.51.1</code></td><td><strong>5050</strong> (API)</td><td>D4-L3, D4-L4</td></tr>
-<tr><td><code>marquez-web</code></td><td><code>marquezproject/marquez-web:0.51.1</code></td><td><strong>3001</strong></td><td>D4-L3, D4-L4</td></tr>
+<tr><td><code>marquez</code></td><td><code>marquezproject/marquez:0.51.1</code></td><td><strong>5050</strong> (API)</td><td>D4-L4, D5-L1</td></tr>
+<tr><td><code>marquez-web</code></td><td><code>marquezproject/marquez-web:0.51.1</code></td><td><strong>3001</strong></td><td>D4-L4, D5-L1</td></tr>
 </tbody>
 </table></div>
-<p>Airflow, the Iceberg REST catalog and <code>statsd-exporter</code> are back from Day 3. The last
-(<code>prom/statsd-exporter:v0.31.0</code>, port 9102) has received Airflow&#x27;s metrics since
-then, for Day 5&#x27;s Prometheus. Airflow&#x27;s image,
-<code>adetc-airflow:3.3.1</code>, built in D1-L0, is Airflow 3.3.1 with the Trino provider, for
-D4-L3&#x27;s tasks, and Soda Core, for its quality gate. Airflow reads Day 4&#x27;s DAGs from
-<code>/opt/airflow/work/day4/dags</code>, a DAG bundle of its own beside Day 3&#x27;s.</p>
+<p>The Iceberg REST catalog is back from Day 3.</p>
 <p><strong>Marquez</strong> is the catalog: datasets, their columns and tags, lineage down to the
 column, and quality results. It keeps its metadata in the labs&#x27; Postgres, in its own
-<code>marquez</code> database. Airflow sends it OpenLineage events for one DAG, D4-L3&#x27;s
-<code>silver_trips_publish</code>; D4-L4&#x27;s notebook registers the Postgres tables in it. On Apple Silicon its image runs under emulation, which is slower to start
+<code>marquez</code> database. D4-L4&#x27;s notebook registers the Postgres tables in it; on Day 5,
+Airflow sends it OpenLineage events for one DAG, D5-L1&#x27;s <code>silver_trips_publish</code>. On Apple Silicon its image runs under emulation, which is slower to start
 but fine at lab scale.</p>
 <h2 id="where-everything-lives">Where everything lives</h2>
 <pre><code>Labs/
@@ -145,11 +141,10 @@ but fine at lab scale.</p>
     ├── day4_setup.sql             loads it into Iceberg (setup)
     ├── catalog.py                 reads and writes the catalog through Marquez&#x27;s API
     ├── d4_l1_costs.py             D4-L1: the notebook
-    ├── d4_l2_tenants.py           D4-L2: the notebook
-    ├── d4_l3_contracts.py         D4-L3: the notebook
-    ├── contracts/ pipeline/ checks/ soda/ ci/ dags/
-    │                              D4-L3: the contract, the transform, the quality gate,
-    │                              the CI check and the DAG
+    ├── d4_l2_layouts.py           D4-L2: the notebook
+    ├── d4_l2_*                    D4-L2: the setup, the benchmark script and the queries
+    ├── benchmark.csv              D4-L2: the record it writes, for your capstone
+    ├── d4_l3_tenants.py           D4-L3: the notebook
     ├── d4_l4_privacy.py           D4-L4: the notebook
     ├── d4_l4_*.sql                D4-L4: the copies, the people, finance&#x27;s extract
     └── helpers/                   the notebooks&#x27; plumbing, and D4-L4&#x27;s finder</code></pre>
@@ -157,19 +152,17 @@ but fine at lab scale.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Service</th><th>URL</th><th>Login</th></tr></thead>
 <tbody>
-<tr><td><strong>Airflow</strong> (D4-L3)</td><td><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></td><td>none - every visitor is an admin</td></tr>
-<tr><td><strong>Marquez</strong> (D4-L3, D4-L4)</td><td><a href="http://localhost:3001" target="_blank" rel="noopener">http://localhost:3001</a></td><td>none</td></tr>
+<tr><td><strong>Marquez</strong> (D4-L4)</td><td><a href="http://localhost:3001" target="_blank" rel="noopener">http://localhost:3001</a></td><td>none</td></tr>
 <tr><td>marimo</td><td><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></td><td>none</td></tr>
 <tr><td>MinIO console</td><td><a href="http://localhost:9001" target="_blank" rel="noopener">http://localhost:9001</a></td><td>admin / password</td></tr>
 </tbody>
 </table></div>
 <h2 id="what-the-kit-leaves-out">What the kit leaves out</h2>
 <ul>
-<li><strong>Marquez is the catalog; no OpenMetadata</strong>, which needs about 6 GB more memory (its server, a search engine and a database of its own). Marquez does what the labs ask of a catalog: lineage, quality results and tags. One DAG sends it lineage, D4-L3&#x27;s <code>silver_trips_publish</code>.</li>
+<li><strong>Marquez is the catalog; no OpenMetadata</strong>, which needs about 6 GB more memory (its server, a search engine and a database of its own). Marquez does what the labs ask of a catalog: tags today, lineage and quality results in D5-L1.</li>
 <li><strong>Marquez&#x27;s API is on port 5050</strong>, not its usual 5000, which macOS&#x27;s AirPlay receiver holds.</li>
 <li><strong>Bytes processed come from <code>system.runtime.tasks</code>.</strong> Trino&#x27;s <code>system.runtime.queries</code> has neither bytes nor elapsed time, so D4-L1 joins the two, as the <code>ops.query_costs</code> view does.</li>
-<li><strong><code>SodaScanOperator</code> is defined in D4-L3&#x27;s DAG</strong>, a few lines around Soda Core&#x27;s command line.</li>
-<li><strong>Soda Core is the only quality framework installed</strong>, in the Airflow image: Great Expectations and Deequ are compared in the lecture, not run.</li>
+<li><strong>D4-L2&#x27;s queries take seconds, not a cloud warehouse&#x27;s tens of seconds.</strong> MinIO on your laptop answers a file request in well under a millisecond, a cloud object store in tens; compare bytes and rows, which do not depend on it.</li>
 <li><strong>Trino is capped at 4 GB</strong>, and a query at 1.5 GB, so that a heavy query fails on its own instead of running the Docker VM out of memory. A busy Trino sits close to that cap, which is why D4-L1 sends its eight concurrent scans from the notebook container rather than from eight Trino CLIs inside Trino&#x27;s.</li>
 </ul>
 <h2 id="structure-of-each-lab">Structure of each lab</h2>
@@ -185,17 +178,17 @@ but fine at lab scale.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Where</th><th>What</th><th>From</th></tr></thead>
 <tbody>
-<tr><td>Iceberg <code>silver.trips</code></td><td>rebuilt by the pipeline, with an added <code>tip_amount</code></td><td>D4-L3</td></tr>
-<tr><td>Iceberg <code>gold.trips_daily</code></td><td>rebuilt from it: same columns, 184 rows, in kilometres</td><td>D4-L3</td></tr>
-<tr><td><code>work/day4/</code></td><td>the contract at <code>1.1.0</code>, and your reconciliation check in <code>checks/</code></td><td>D4-L3</td></tr>
-<tr><td>Iceberg <code>cost</code>, <code>staging</code></td><td>D4-L1&#x27;s copies, the pipeline&#x27;s staged table</td><td>D4-L1, D4-L3</td></tr>
-<tr><td>Postgres <code>tenancy</code>, <code>tenancy_ref</code></td><td>the tenants&#x27; table and its reference copy</td><td>D4-L2</td></tr>
+<tr><td>Iceberg <code>silver.trips</code>, <code>gold.trips_daily</code></td><td>the shared dataset, as the setup built it</td><td>setup</td></tr>
+<tr><td>Iceberg <code>perf.trips</code></td><td>the trips partitioned by day and sorted by city: D5-L2&#x27;s gate reads it</td><td>D4-L2</td></tr>
+<tr><td><code>work/day4/benchmark.csv</code></td><td>your record of the five measurements</td><td>D4-L2</td></tr>
+<tr><td>Iceberg <code>cost</code></td><td>D4-L1&#x27;s copies</td><td>D4-L1</td></tr>
+<tr><td>Postgres <code>tenancy</code>, <code>tenancy_ref</code></td><td>the tenants&#x27; table and its reference copy</td><td>D4-L3</td></tr>
 <tr><td>Postgres <code>silver</code>, <code>bronze</code>, <code>security</code>, <code>audit</code>, <code>privacy_ref</code></td><td>the driver copies, their policies and the access log</td><td>D4-L4</td></tr>
 <tr><td>Postgres logins</td><td><code>ana</code>, <code>sam</code>, <code>ada</code>, made up for D4-L4</td><td>D4-L4</td></tr>
 </tbody>
 </table></div>
-<p>Day 5 builds on <code>silver.trips</code> and <code>gold.trips_daily</code>. If D4-L3 ended part way, undo your
-edits to its four files and run the Day 4 setup&#x27;s second command again: it rebuilds both.</p>
+<p>Day 5 builds on <code>silver.trips</code>, <code>gold.trips_daily</code> and <code>perf.trips</code>. If D4-L2 ended part
+way, finish it, or run the four commands in the <a href="../Day_5/README.html#if-you-did-not-finish-d4-l2">Day 5 lab guide</a>.</p>
 <h2 id="further-reading">Further reading</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Topic</th><th>Where</th></tr></thead>
@@ -204,11 +197,10 @@ edits to its four files and run the Day 4 setup&#x27;s second command again: it 
 <tr><td>Kappa architecture</td><td>Jay Kreps, <em>Questioning the Lambda Architecture</em></td></tr>
 <tr><td>Pricing and reservations</td><td>cloud.google.com/bigquery/docs/reservations-intro</td></tr>
 <tr><td>Architecture patterns</td><td>cloud.google.com/architecture</td></tr>
+<tr><td>Table layout and maintenance</td><td>iceberg.apache.org/docs, trino.io/docs</td></tr>
 <tr><td>FinOps</td><td>finops.org</td></tr>
 <tr><td>Governance vocabulary</td><td>DAMA-DMBOK</td></tr>
 <tr><td>Lineage events</td><td>openlineage.io</td></tr>
-<tr><td>Data contracts</td><td>datacontract.com</td></tr>
-<tr><td>Quality frameworks</td><td>greatexpectations.io, soda.io</td></tr>
 <tr><td>Governance on GCP</td><td>cloud.google.com/dataplex/docs</td></tr>
 </tbody>
 </table></div>
