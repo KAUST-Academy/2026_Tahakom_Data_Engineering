@@ -96,8 +96,8 @@ timings: run B reads fewer partitions than run A; run C ran fewer sort-merge joi
 planned; the skew join&#x27;s slowest task fell against run 1&#x27;s; the salted dimension is sixteen
 times bigger.</p>
 <h2 id="on-gcp">On GCP</h2>
-<p>Dataproc Serverless keeps the Spark UI after a job ends through the persistent history
-server: turn it on before you need it, because you cannot turn it on afterwards. The AQE
+<p>Managed Service for Apache Spark (formerly Dataproc), in its serverless form, keeps the Spark UI
+after a job ends through the persistent history server: turn it on before you need it, because you cannot turn it on afterwards. The AQE
 settings are the same names; only where you read the plan changes.</p>
       </article>
     </div>

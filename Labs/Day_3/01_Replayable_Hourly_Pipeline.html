@@ -102,7 +102,7 @@ distinct <code>trip_id</code>s.</p>
 <p>When you are done, pause the DAG: <code>docker compose exec airflow-scheduler airflow dags pause trips_hourly</code>. Leave the bronze
 tables: Day 4 reads them.</p>
 <h2 id="on-gcp">On GCP</h2>
-<p>Cloud Composer is managed Airflow: the DAG, its timetable and its retries carry over (check which Airflow version the
+<p>Managed Service for Apache Airflow (formerly Cloud Composer) runs this lab&#x27;s Airflow: the DAG, its timetable and its retries carry over (check which Airflow version the
 environment runs, because the backfill command differs between Airflow 2 and 3). BigQuery has the same three writes: append,
 replace the interval (delete and insert in one transaction, or overwrite a partition) and <code>MERGE</code> by key.</p>
       </article>

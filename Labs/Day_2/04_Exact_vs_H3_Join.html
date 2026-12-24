@@ -91,7 +91,7 @@ the way in. Everything you write is Spark SQL, sent to the session the notebook 
 an ordinary hash join; one cell per zone removes the double counting; and the share of trips in the wrong zone falls with every step
 to a finer resolution.</p>
 <h2 id="on-gcp">On GCP</h2>
-<p>BigQuery GIS and Dataproc with Sedona both run spatial joins; BigQuery plans the cell-filter-then-refine join itself, with no hand-built
+<p>BigQuery GIS and Managed Service for Apache Spark (formerly Dataproc) with Sedona both run spatial joins; BigQuery plans the cell-filter-then-refine join itself, with no hand-built
 H3 mapping. The H3 error counts here are about this approximation, not about either service.</p>
       </article>
     </div>

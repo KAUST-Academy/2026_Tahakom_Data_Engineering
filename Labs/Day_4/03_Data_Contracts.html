@@ -93,8 +93,8 @@ Airflow and the catalog what happened.</p>
 <code>gold.trips_daily</code> on the snapshot it had; and you finish with the contract at <code>1.1.0</code>, <code>tip_amount</code> in <code>silver.trips</code>,
 gold in kilometres and CI exiting 0. Run times and snapshot ids differ from machine to machine.</p>
 <h2 id="on-gcp">On GCP</h2>
-<p>Cloud Composer is Airflow, so the DAG carries over. A BigQuery dry run answers what CI asks Trino here: the columns a
-query would produce, without running it. Dataplex runs data quality scans that a pipeline can wait on, and its lineage
+<p>Managed Service for Apache Airflow (formerly Cloud Composer) is Airflow, so the DAG carries over. A BigQuery dry run answers what CI asks Trino here: the columns a
+query would produce, without running it. Knowledge Catalog (formerly Dataplex) runs data quality scans that a pipeline can wait on, and its lineage
 accepts OpenLineage events.</p>
       </article>
     </div>

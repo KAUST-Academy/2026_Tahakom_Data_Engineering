@@ -105,7 +105,7 @@ docker compose --profile day5 up -d</code></pre>
 right and exits 1 on the pull request at 20%. Times, rows loaded and bytes differ a little from machine to machine.</p>
 <h2 id="on-gcp">On GCP</h2>
 <p>Cloud Monitoring holds SLOs with burn-rate alerting policies, and Managed Service for Prometheus runs PromQL rules like
-these. Cloud Composer is Airflow, so the DAG carries over. A CI gate over BigQuery compares the bytes a dry run reports,
+these. Managed Service for Apache Airflow (formerly Cloud Composer) is Airflow, so the DAG carries over. A CI gate over BigQuery compares the bytes a dry run reports,
 without running the query.</p>
       </article>
     </div>

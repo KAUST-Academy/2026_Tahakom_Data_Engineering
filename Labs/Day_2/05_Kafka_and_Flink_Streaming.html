@@ -104,8 +104,8 @@ the members view, the Flink watermark and window query, and the duplicate count.
 plain sink holds its windows more than once (<code>(window_start, city)</code> keys appear twice), where a kill after a checkpoint writes none again.</p>
 <h2 id="on-gcp">On GCP</h2>
 <p>Pub/Sub and Dataflow are the managed pair: Pub/Sub has no partitions to size (it shards for you, and orders only on an ordering key),
-and Dataflow runs the same event-time model with watermarks, windows and allowed lateness. Managed Service for Apache Kafka and Managed
-Flink (on Dataproc or GKE) run the engines in this lab as they are.</p>
+and Dataflow runs the same event-time model with watermarks, windows and allowed lateness. Managed Service for Apache Kafka, and
+Flink on Managed Service for Apache Spark (formerly Dataproc) or on GKE, run the engines in this lab as they are.</p>
       </article>
     </div>
   </main>
