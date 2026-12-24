@@ -64,23 +64,25 @@ way in. Work through them in order: each one assumes the previous one ran.</p>
 <tr><td>D1-L2</td><td>Testing replication and failover</td><td>Postgres</td><td>50 min</td><td><a href="02_Replication_and_Failover.html">02_Replication_and_Failover.md</a></td></tr>
 <tr><td>D1-L3</td><td>Measuring object storage planning overhead</td><td>MinIO, Trino</td><td>50 min</td><td><a href="03_Object_Storage_and_Planning.html">03_Object_Storage_and_Planning.md</a></td></tr>
 <tr><td>D1-L4</td><td>Evaluating data layout performance</td><td>Spark, Trino</td><td>50 min</td><td><a href="04_Data_Layout_Experiment.html">04_Data_Layout_Experiment.md</a></td></tr>
-<tr><td>D1-L5</td><td>Modeling and traversing property graphs</td><td>Neo4j</td><td>50 min</td><td><a href="05_Model_and_Traverse_a_Graph.html">05_Model_and_Traverse_a_Graph.md</a></td></tr>
+<tr><td>D1-L5</td><td>Plans, AQE and skew</td><td>Spark</td><td>50 min</td><td><a href="05_Plans_AQE_and_Skew.html">05_Plans_AQE_and_Skew.md</a></td></tr>
 </tbody>
 </table></div>
-<p>The graph bulk-loading lab that follows D1-L5 is taught on Day 2, as
-<a href="../Day_2/02_Graph_Bulk_Load_and_Projection.html">D2-L2</a>.</p>
 <h2 id="start-the-day">Start the day</h2>
 <p>From <code>Labs</code>:</p>
 <pre><code class="language-bash">docker compose --profile day1 up -d</code></pre>
 <p>That starts five services, <code>postgres</code>, <code>minio</code>, <code>trino</code>, <code>neo4j</code> and <code>marimo</code>, plus a
 one-shot <code>minio-init</code> that creates the bucket and exits. D1-L2 starts one more,
 <code>pg_replica</code>, by name. Budget <strong>8 GB</strong> of memory for Docker today; the Day 1 services
-idle at about 3.5 GB, and Spark in D1-L4 needs the rest.</p>
+idle at about 3.5 GB, and Spark in D1-L4 and D1-L5 needs the rest. Run one Spark notebook
+at a time: press its <strong>Stop Spark</strong> button when you finish, which releases the memory and
+the Spark UI at <a href="http://localhost:4040" target="_blank" rel="noopener">http://localhost:4040</a>. Neo4j starts today and is first used on Day 2.</p>
 <h2 id="datasets">Datasets</h2>
 <p><strong>NYC TLC yellow taxi, January 2024</strong> — about 3.0 million trips, 48 MB of Parquet.
-Public domain. Used by D1-L0 to D1-L4.</p>
+Public domain. Used by every lab today. The taxi data has no driver and no city column, so
+D1-L5 derives them: <code>city</code> is the real borough of the pickup zone, <code>driver_id</code> is a
+deterministic hash.</p>
 <p><strong>OpenFlights</strong> — 7,700 airports, 6,100 airlines, 67,000 routes. Open Database
-License. Used by D1-L5 and D2-L2.</p>
+License. Used by D2-L1 and D2-L2.</p>
 <p>Both are downloaded by <code>Labs/data/fetch.sh</code>, run from <code>Labs</code>. Neither needs an
 account.</p>
 <h2 id="where-everything-lives">Where everything lives</h2>
@@ -119,8 +121,7 @@ standalone Spark cluster in the file (profile <code>spark</code>) is not used by
 </ol>
 <h2 id="what-day-1-leaves-behind">What Day 1 leaves behind</h2>
 <p>D1-L4 writes four Parquet layouts to <code>s3://rides-lake/</code> and registers them in Trino&#x27;s
-<code>hive.lake</code> schema; D1-L5 leaves the OpenFlights graph in Neo4j (D2-L2 resets and
-reloads it). Stop the stack at the end of the day with
+<code>hive.lake</code> schema. Stop the stack at the end of the day with
 <code>docker compose --profile &#x27;*&#x27; stop</code>, not <code>down -v</code>: the volumes are what carry the
 week. The <code>--profile &#x27;*&#x27;</code> matters, because a plain <code>docker compose stop</code> leaves Neo4j
 running.</p>

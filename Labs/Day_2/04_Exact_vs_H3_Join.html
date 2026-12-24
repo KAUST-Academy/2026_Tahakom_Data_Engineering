@@ -53,7 +53,7 @@
     <div class="container mb-5">
       <p class="sheet-back"><a href="../../day2.html">&larr; Day 2</a></p>
       <article class="lab-sheet">
-<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 2 · 2, space · <strong>System</strong> Apache Sedona on Spark (in marimo)
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 2 · 2, Geospatial Data Engineering · <strong>System</strong> Apache Sedona on Spark (in marimo)
 <strong>Notebook</strong> <code>Labs/work/day2/d2_l4_h3.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
 <h2 id="objective">Objective</h2>
 <p>Assign 2.95 million taxi pickups to the 263 zone polygons twice on Spark: exactly, with Sedona&#x27;s <code>ST_Contains</code>, and
@@ -61,7 +61,7 @@ approximately, by joining H3 hexagon ids on equality. Compare the plans and the 
 wrong (trips lost, in the wrong zone, counted twice), and watch the error and the skew change with the grid&#x27;s resolution.</p>
 <p>D2-L3 did the exact version on one database. This is the same question on many machines, and the hot key is a hexagon.</p>
 <h2 id="start">Start</h2>
-<p>The Day 2 stack is up (the <a href="README.html">Day 2 lab guide</a>). Stop D2-L1&#x27;s Spark session first (its <strong>Stop Spark</strong> button, or close
+<p>The Day 2 stack is up (the <a href="README.html">Day 2 lab guide</a>). Stop D1-L5&#x27;s Spark session first (its <strong>Stop Spark</strong> button, or close
 its tab): two live sessions in one container fight over port 4040 and over memory.</p>
 <ol>
 <li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day2/d2_l4_h3.py</code>. The first run builds two GeoParquet inputs in MinIO under <code>rides-lake/geo/</code> (about 20 seconds); later runs find them.</li>

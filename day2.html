@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Day 2 - Distributed Processing and Streaming</title>
+  <title>Day 2 - Graphs, Maps and Streams</title>
 
   <!-- CSS Files -->
   <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
@@ -45,15 +45,15 @@
   <main id="main">
     <div class="breadcrumbs animate-up">
       <div class="container">
-        <h2>Day 2: Distributed Processing and Streaming</h2>
-        <p>Build and evaluate distributed batch, spatial and streaming processing: Spark plans, adaptive execution and skew, graphs in memory, spatial joins at scale, and Kafka and Flink with event time and recovery.</p>
+        <h2>Day 2: Graphs, Maps and Streams</h2>
+        <p>Work with data that is not a plain table: links between things in a graph database, places on a map with spatial joins on one machine and on many, and events that never stop, with Kafka and Flink, event time and recovery.</p>
       </div>
     </div>
 
     <div class="container mb-5 animate-up sched" id="day2-schedule">
       <h3 class="sched-heading">Schedule</h3>
-      <p class="sched-summary">09:00 to 16:12 &middot; lectures 1 h 32 min &middot; labs 4 h 10 min &middot; breaks 1 h 30 min</p>
-      <p class="sched-daynote">Capstone milestone today: processing/ and plans/.</p>
+      <p class="sched-summary">09:00 to 15:42 &middot; lectures 1 h 52 min &middot; labs 3 h 20 min &middot; breaks 1 h 30 min</p>
+      <p class="sched-daynote">Capstone milestone today: processing/. D2-L2 is an optional lab to do at home.</p>
       <div class="table-container">
         <table class="custom-table sched-table">
           <thead>
@@ -66,12 +66,12 @@
           <tbody>
             <tr class="sched-lecture">
               <td class="sched-time">09:00&ndash;09:34</td>
-              <td><a href="Slides/Day_2/01_Distributed_Data_Processing.pdf">Session 1: Distributed Data Processing</a><div class="sched-note">A recap and today&#x27;s three problems, then Spark.</div></td>
+              <td><a href="Slides/Day_2/01_Graph_Data_Management.pdf">Session 1: Graph Data Management</a><div class="sched-note">A recap and today&#x27;s three problems, then graphs.</div></td>
               <td class="sched-len">34 min</td>
             </tr>
             <tr class="sched-lab">
               <td class="sched-time">09:34&ndash;10:24</td>
-              <td><a href="Labs/Day_2/01_Plans_AQE_and_Skew.html">D2-L1: Plans, AQE and Skew</a></td>
+              <td><a href="Labs/Day_2/01_Model_and_Traverse_a_Graph.html">D2-L1: Modeling and Traversing Property Graphs</a></td>
               <td class="sched-len">50 min</td>
             </tr>
             <tr class="sched-break">
@@ -79,48 +79,43 @@
               <td>Break</td>
               <td class="sched-len">15 min</td>
             </tr>
-            <tr class="sched-lab">
-              <td class="sched-time">10:39&ndash;11:29</td>
-              <td><a href="Labs/Day_2/02_Graph_Bulk_Load_and_Projection.html">D2-L2: Bulk Loading and Projecting Graphs</a></td>
-              <td class="sched-len">50 min</td>
-            </tr>
-            <tr class="sched-break">
-              <td class="sched-time">11:29&ndash;12:29</td>
-              <td>Lunch and prayer</td>
-              <td class="sched-len">1 h</td>
-            </tr>
             <tr class="sched-lecture">
-              <td class="sched-time">12:29&ndash;12:53</td>
+              <td class="sched-time">10:39&ndash;11:17</td>
               <td><a href="Slides/Day_2/02_Geospatial_Data_Engineering.pdf">Session 2: Geospatial Data Engineering</a></td>
-              <td class="sched-len">24 min</td>
+              <td class="sched-len">38 min</td>
             </tr>
             <tr class="sched-lab">
-              <td class="sched-time">12:53&ndash;13:43</td>
+              <td class="sched-time">11:17&ndash;12:07</td>
               <td><a href="Labs/Day_2/03_Point_in_Polygon.html">D2-L3: Which Polygon Is This Point In?</a></td>
               <td class="sched-len">50 min</td>
             </tr>
+            <tr class="sched-break">
+              <td class="sched-time">12:07&ndash;13:07</td>
+              <td>Lunch and prayer</td>
+              <td class="sched-len">1 h</td>
+            </tr>
             <tr class="sched-lab">
-              <td class="sched-time">13:43&ndash;14:33</td>
+              <td class="sched-time">13:07&ndash;13:57</td>
               <td><a href="Labs/Day_2/04_Exact_vs_H3_Join.html">D2-L4: Exact Against H3, on Many Machines</a></td>
               <td class="sched-len">50 min</td>
             </tr>
             <tr class="sched-break">
-              <td class="sched-time">14:33&ndash;14:48</td>
+              <td class="sched-time">13:57&ndash;14:12</td>
               <td>Break</td>
               <td class="sched-len">15 min</td>
             </tr>
             <tr class="sched-lecture">
-              <td class="sched-time">14:48&ndash;15:16</td>
+              <td class="sched-time">14:12&ndash;14:46</td>
               <td><a href="Slides/Day_2/03_Streaming_Data_Engineering.pdf">Session 3: Streaming Data Engineering</a></td>
-              <td class="sched-len">28 min</td>
+              <td class="sched-len">34 min</td>
             </tr>
             <tr class="sched-lab">
-              <td class="sched-time">15:16&ndash;16:06</td>
+              <td class="sched-time">14:46&ndash;15:36</td>
               <td><a href="Labs/Day_2/05_Kafka_and_Flink_Streaming.html">D2-L5: Data That Never Stops</a></td>
               <td class="sched-len">50 min</td>
             </tr>
             <tr class="sched-lecture">
-              <td class="sched-time">16:06&ndash;16:12</td>
+              <td class="sched-time">15:36&ndash;15:42</td>
               <td>Wrap-up and questions<div class="sched-note">What we covered today, the capstone milestone and what comes tomorrow.</div></td>
               <td class="sched-len">6 min</td>
             </tr>
@@ -141,9 +136,9 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>Session 1: Distributed Data Processing</strong></td>
-              <td>The day&#x27;s opening, then Spark&#x27;s execution model and query plans, shuffles, pushdown and pruning, join strategies, adaptive query execution, skew, executor memory, and graphs in Spark</td>
-              <td class="text-center"><a href="Slides/Day_2/01_Distributed_Data_Processing.pdf" class="table-btn">Open</a></td>
+              <td><strong>Session 1: Graph Data Management</strong></td>
+              <td>The day&#x27;s opening, the NoSQL families and polyglot persistence, a join per hop against one pattern, property graphs and RDF, graph modeling, Cypher and constraints, bulk loading, APOC and GDS, graph engines compared, graph partitioning, and graphs in Spark</td>
+              <td class="text-center"><a href="Slides/Day_2/01_Graph_Data_Management.pdf" class="table-btn">Open</a></td>
             </tr>
             <tr>
               <td><strong>Session 2: Geospatial Data Engineering</strong></td>
@@ -157,17 +152,17 @@
             </tr>
             <tr>
               <td><strong>Day 2 Lab Guide</strong></td>
-              <td>The day&#x27;s five labs at a glance, the services Day 2 adds and the memory they need, and where every file lives</td>
+              <td>The day&#x27;s labs at a glance, the services Day 2 adds and the memory they need, and where every file lives</td>
               <td class="text-center"><a href="Labs/Day_2/README.html" class="table-btn">Lab sheet</a></td>
             </tr>
             <tr>
-              <td><strong>D2-L1: Plans, AQE and Skew</strong></td>
-              <td>A marimo notebook. Read one join as Spark&#x27;s plan: AQE coalescing five shuffles, then one driver holding most of the trips, the task that holds the stage open, and two fixes, AQE&#x27;s split and an explicit salt</td>
-              <td class="text-center"><a href="Labs/Day_2/01_Plans_AQE_and_Skew.html" class="table-btn">Lab sheet</a></td>
+              <td><strong>D2-L1: Modeling and Traversing Property Graphs</strong></td>
+              <td>Load OpenFlights into Neo4j and answer a two-hop question in three lines of Cypher, against a page of recursive SQL</td>
+              <td class="text-center"><a href="Labs/Day_2/01_Model_and_Traverse_a_Graph.html" class="table-btn">Lab sheet</a></td>
             </tr>
             <tr>
               <td><strong>D2-L2: Bulk Loading and Projecting Graphs</strong></td>
-              <td>A marimo notebook. Load 67,000 routes with and without a uniqueness constraint, then project the graph into memory and compare paths and PageRank with plain Cypher</td>
+              <td>Optional, to do at home. A marimo notebook. Load 67,000 routes with and without a uniqueness constraint, then project the graph into memory and compare paths and PageRank with plain Cypher</td>
               <td class="text-center"><a href="Labs/Day_2/02_Graph_Bulk_Load_and_Projection.html" class="table-btn">Lab sheet</a></td>
             </tr>
             <tr>

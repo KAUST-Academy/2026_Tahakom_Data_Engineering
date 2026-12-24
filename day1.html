@@ -46,14 +46,14 @@
     <div class="breadcrumbs animate-up">
       <div class="container">
         <h2>Day 1: Data Platform Foundations</h2>
-        <p>Design a distributed data platform from source to serving: consistency, replication and sharding, data models and indexes, storage engines, file formats and layout, and property graphs.</p>
+        <p>Design a distributed data platform from source to serving: data models and indexes, consistency, replication and sharding, object storage, file formats and layout, then one query on many machines with Spark: plans, shuffles and skew.</p>
       </div>
     </div>
 
     <div class="container mb-5 animate-up sched" id="day1-schedule">
       <h3 class="sched-heading">Schedule</h3>
-      <p class="sched-summary">09:00 to 16:20 &middot; lectures 1 h 40 min &middot; labs 4 h 10 min &middot; breaks 1 h 30 min</p>
-      <p class="sched-daynote">Before Day 1: D1-L0, Lab Environment Setup, takes about 30 minutes at home the evening before. Capstone milestone today: architecture.md and schema.md.</p>
+      <p class="sched-summary">09:00 to 16:26 &middot; lectures 1 h 46 min &middot; labs 4 h 10 min &middot; breaks 1 h 30 min</p>
+      <p class="sched-daynote">Before Day 1: D1-L0, Lab Environment Setup, takes about 30 minutes at home the evening before. Capstone milestone today: architecture.md, schema.md and plans/.</p>
       <div class="table-container">
         <table class="custom-table sched-table">
           <thead>
@@ -95,37 +95,37 @@
               <td class="sched-len">1 h</td>
             </tr>
             <tr class="sched-lecture">
-              <td class="sched-time">12:45&ndash;13:10</td>
+              <td class="sched-time">12:45&ndash;13:07</td>
               <td><a href="Slides/Day_1/03_Modern_Data_Storage_Technologies.pdf">Session 3: Modern Data Storage Technologies</a></td>
-              <td class="sched-len">25 min</td>
+              <td class="sched-len">22 min</td>
             </tr>
             <tr class="sched-lab">
-              <td class="sched-time">13:10&ndash;14:00</td>
+              <td class="sched-time">13:07&ndash;13:57</td>
               <td><a href="Labs/Day_1/03_Object_Storage_and_Planning.html">D1-L3: Measuring Small-Object Overhead</a></td>
               <td class="sched-len">50 min</td>
             </tr>
             <tr class="sched-lab">
-              <td class="sched-time">14:00&ndash;14:50</td>
+              <td class="sched-time">13:57&ndash;14:47</td>
               <td><a href="Labs/Day_1/04_Data_Layout_Experiment.html">D1-L4: Evaluating Data Layout Performance</a></td>
               <td class="sched-len">50 min</td>
             </tr>
             <tr class="sched-break">
-              <td class="sched-time">14:50&ndash;15:05</td>
+              <td class="sched-time">14:47&ndash;15:02</td>
               <td>Break</td>
               <td class="sched-len">15 min</td>
             </tr>
             <tr class="sched-lecture">
-              <td class="sched-time">15:05&ndash;15:20</td>
-              <td><a href="Slides/Day_1/04_Graph_Data_Management.pdf">Session 4: Graph Data Management</a></td>
-              <td class="sched-len">15 min</td>
+              <td class="sched-time">15:02&ndash;15:26</td>
+              <td><a href="Slides/Day_1/04_Distributed_Data_Processing.pdf">Session 4: Distributed Data Processing</a><div class="sched-note">One query on many machines: Spark.</div></td>
+              <td class="sched-len">24 min</td>
             </tr>
             <tr class="sched-lab">
-              <td class="sched-time">15:20&ndash;16:10</td>
-              <td><a href="Labs/Day_1/05_Model_and_Traverse_a_Graph.html">D1-L5: Modeling and Traversing Property Graphs</a></td>
+              <td class="sched-time">15:26&ndash;16:16</td>
+              <td><a href="Labs/Day_1/05_Plans_AQE_and_Skew.html">D1-L5: Plans, AQE and Skew</a></td>
               <td class="sched-len">50 min</td>
             </tr>
             <tr class="sched-lecture">
-              <td class="sched-time">16:10&ndash;16:20</td>
+              <td class="sched-time">16:16&ndash;16:26</td>
               <td>Wrap-up and questions<div class="sched-note">What we covered today, the capstone milestone and what comes tomorrow.</div></td>
               <td class="sched-len">10 min</td>
             </tr>
@@ -157,13 +157,13 @@
             </tr>
             <tr>
               <td><strong>Session 3: Modern Data Storage Technologies</strong></td>
-              <td>File, block and object storage (S3, Azure Blob, GCS), object storage semantics, the NoSQL families and polyglot persistence, Parquet internals, Parquet, ORC, Avro and Protobuf, compression, schema evolution, layout that decides what is skipped, small files</td>
+              <td>File, block and object storage (S3, Azure Blob, GCS), object storage semantics, Parquet internals, Parquet, ORC, Avro and Protobuf, compression, schema evolution, layout that decides what is skipped, small files</td>
               <td class="text-center"><a href="Slides/Day_1/03_Modern_Data_Storage_Technologies.pdf" class="table-btn">Open</a></td>
             </tr>
             <tr>
-              <td><strong>Session 4: Graph Data Management</strong></td>
-              <td>A join per hop against one pattern, property graphs and RDF, graph modeling, Cypher and constraints, bulk loading and Spark integration, APOC and GDS, graph engines compared, graph partitioning, and the day&#x27;s close</td>
-              <td class="text-center"><a href="Slides/Day_1/04_Graph_Data_Management.pdf" class="table-btn">Open</a></td>
+              <td><strong>Session 4: Distributed Data Processing</strong></td>
+              <td>From one machine to many, then Spark&#x27;s execution model and query plans, shuffles, pushdown and pruning, join strategies, adaptive query execution, skew, executor memory, and the day&#x27;s close</td>
+              <td class="text-center"><a href="Slides/Day_1/04_Distributed_Data_Processing.pdf" class="table-btn">Open</a></td>
             </tr>
             <tr>
               <td><strong>Lab Kit</strong></td>
@@ -201,9 +201,9 @@
               <td class="text-center"><a href="Labs/Day_1/04_Data_Layout_Experiment.html" class="table-btn">Lab sheet</a></td>
             </tr>
             <tr>
-              <td><strong>D1-L5: Modeling and Traversing Property Graphs</strong></td>
-              <td>Load OpenFlights into Neo4j and answer a two-hop question in three lines of Cypher, against a page of recursive SQL</td>
-              <td class="text-center"><a href="Labs/Day_1/05_Model_and_Traverse_a_Graph.html" class="table-btn">Lab sheet</a></td>
+              <td><strong>D1-L5: Plans, AQE and Skew</strong></td>
+              <td>A marimo notebook. Read one join as Spark&#x27;s plan: AQE coalescing five shuffles, then one driver holding most of the trips, the task that holds the stage open, and two fixes, AQE&#x27;s split and an explicit salt</td>
+              <td class="text-center"><a href="Labs/Day_1/05_Plans_AQE_and_Skew.html" class="table-btn">Lab sheet</a></td>
             </tr>
           </tbody>
         </table>

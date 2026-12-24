@@ -53,22 +53,22 @@
     <div class="container mb-5">
       <p class="sheet-back"><a href="../../day2.html">&larr; Day 2</a></p>
       <article class="lab-sheet">
-<p>Five labs, 50 minutes each, on the same Docker Compose stack as Day 1. Each lab is a
-marimo notebook, opened at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> from <code>day2/</code>; its sheet is the way
-in. D2-L5 also uses a terminal. Work through them in order.</p>
+<p>Four labs, 50 minutes each, and an optional fifth to do at home, on the same Docker Compose
+stack as Day 1. Each lab is a marimo notebook, opened at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> from
+<code>day2/</code>; its sheet is the way in. D2-L5 also uses a terminal. Work through them in order.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>ID</th><th>Lab</th><th>System</th><th>Time</th><th>File</th></tr></thead>
 <tbody>
-<tr><td>D2-L1</td><td>Plans, AQE and skew</td><td>Spark</td><td>50 min</td><td><a href="01_Plans_AQE_and_Skew.html">01_Plans_AQE_and_Skew.md</a></td></tr>
-<tr><td>D2-L2</td><td>Bulk loading and projecting graphs</td><td>Neo4j</td><td>50 min</td><td><a href="02_Graph_Bulk_Load_and_Projection.html">02_Graph_Bulk_Load_and_Projection.md</a></td></tr>
+<tr><td>D2-L1</td><td>Modeling and traversing property graphs</td><td>Neo4j</td><td>50 min</td><td><a href="01_Model_and_Traverse_a_Graph.html">01_Model_and_Traverse_a_Graph.md</a></td></tr>
+<tr><td>D2-L2</td><td>Bulk loading and projecting graphs</td><td>Neo4j</td><td>at home, optional</td><td><a href="02_Graph_Bulk_Load_and_Projection.html">02_Graph_Bulk_Load_and_Projection.md</a></td></tr>
 <tr><td>D2-L3</td><td>Which polygon is this point in?</td><td>PostGIS</td><td>50 min</td><td><a href="03_Point_in_Polygon.html">03_Point_in_Polygon.md</a></td></tr>
 <tr><td>D2-L4</td><td>Exact against H3, on many machines</td><td>Sedona on Spark</td><td>50 min</td><td><a href="04_Exact_vs_H3_Join.html">04_Exact_vs_H3_Join.md</a></td></tr>
 <tr><td>D2-L5</td><td>Data that never stops: partitions, windows and recovery</td><td>Kafka, Flink</td><td>50 min</td><td><a href="05_Kafka_and_Flink_Streaming.html">05_Kafka_and_Flink_Streaming.md</a></td></tr>
 </tbody>
 </table></div>
-<p>The order follows the day: Spark and the graph (D2-L1, D2-L2), then space (D2-L3, D2-L4),
-then streaming (D2-L5). D2-L2 is the graph lab Day 1 ends on: D1-L5 leaves the
-OpenFlights graph in Neo4j, and D2-L2 reloads it.</p>
+<p>The order follows the day: graphs (D2-L1), then maps (D2-L3, D2-L4), then streams (D2-L5).
+D2-L2 is outside the timetable: it picks up where D2-L1 ends, needs about 50 minutes, and
+nothing later depends on it. It reloads the graph itself, so you can do it any evening.</p>
 <h2 id="there-is-no-day-2-setup-lab">There is no Day 2 setup lab</h2>
 <p>From <code>Labs</code>:</p>
 <pre><code class="language-bash">docker compose --profile day2 up -d
@@ -112,16 +112,16 @@ under <code>rides-lake/geo/</code>.</p>
 <thead><tr><th>Service</th><th>URL</th><th>Login</th></tr></thead>
 <tbody>
 <tr><td>marimo notebooks</td><td><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></td><td>none</td></tr>
-<tr><td><strong>Spark UI</strong> (D2-L1, D2-L4)</td><td><a href="http://localhost:4040" target="_blank" rel="noopener">http://localhost:4040</a></td><td>none, only while a notebook holds a session</td></tr>
-<tr><td>Neo4j Browser (D2-L2)</td><td><a href="http://localhost:7474" target="_blank" rel="noopener">http://localhost:7474</a></td><td><code>neo4j</code> / <code>password</code></td></tr>
+<tr><td><strong>Spark UI</strong> (D2-L4)</td><td><a href="http://localhost:4040" target="_blank" rel="noopener">http://localhost:4040</a></td><td>none, only while a notebook holds a session</td></tr>
+<tr><td>Neo4j Browser (D2-L1, D2-L2)</td><td><a href="http://localhost:7474" target="_blank" rel="noopener">http://localhost:7474</a></td><td><code>neo4j</code> / <code>password</code></td></tr>
 <tr><td><strong>Flink dashboard</strong> (D2-L5)</td><td><a href="http://localhost:8081" target="_blank" rel="noopener">http://localhost:8081</a></td><td>none</td></tr>
 </tbody>
 </table></div>
 <h2 id="datasets">Datasets</h2>
-<p>Day 2 reuses Day 1&#x27;s <strong>NYC TLC yellow taxi, January 2024</strong> extract. The taxi data has no
-driver and no city column, so D2-L1 derives them: <code>city</code> is the real borough of the
-pickup zone, <code>driver_id</code> is a deterministic hash. D2-L2 reloads Day 1&#x27;s <strong>OpenFlights</strong>
-graph.</p>
+<p><strong>OpenFlights</strong>: 7,700 airports, 6,100 airlines, 67,000 routes. Open Database License.
+<code>fetch.sh</code> puts its files in <code>Labs/import/</code>, where Neo4j reads them. D2-L1 loads them, and
+D2-L2 loads them again.</p>
+<p>The other labs reuse Day 1&#x27;s <strong>NYC TLC yellow taxi, January 2024</strong> extract.</p>
 <p>D2-L3 and D2-L4 add the <strong>NYC TLC taxi zone shapefile</strong>, 263 real zone polygons. The trip
 extract has carried no latitude or longitude since 2016, so the labs generate pickup
 points <em>inside</em> the real polygons, weighted by each zone&#x27;s real pickup count. That gives
@@ -135,9 +135,9 @@ stack rather than adding a second.</p>
 ├── docker-compose.yml
 ├── flink/Dockerfile      Flink + the Kafka SQL connector
 ├── data/                 taxi Parquet, zone lookup, zone polygons, trip_events.jsonl
-├── work/shared/          ade_lab.py, the helpers every notebook imports  → /work/shared
+├── work/shared/          ade_lab.py and spark_ui.py, the helpers the notebooks share  → /work/shared
 └── work/day2/            Day 2&#x27;s lab files  → /work/day2
-    ├── d2_l1_aqe_skew.py         notebook, D2-L1
+    ├── d2_l1_traverse.py         notebook, D2-L1
     ├── d2_l2_graph.py            notebook, D2-L2
     ├── d2_l3_pip.py              notebook, D2-L3
     ├── d2_l4_h3.py               notebook, D2-L4
