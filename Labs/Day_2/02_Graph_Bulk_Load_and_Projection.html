@@ -53,7 +53,7 @@
     <div class="container mb-5">
       <p class="sheet-back"><a href="../../day2.html">&larr; Day 2</a></p>
       <article class="lab-sheet">
-<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 2 · 1, Spark (its last lab) · <strong>System</strong> Neo4j, Graph Data Science
+<p><strong>Time</strong> 50 minutes, optional: a lab to do at home · <strong>Session</strong> Day 2 · 1, Graph Data Management · <strong>System</strong> Neo4j, Graph Data Science
 <strong>Notebook</strong> <code>Labs/work/day2/d2_l2_graph.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
 <h2 id="objective">Objective</h2>
 <p>Load OpenFlights&#x27; 67,000 routes into Neo4j twice, once without a uniqueness constraint and once with it,
@@ -62,8 +62,8 @@ and time both: the same Cypher, two orders of magnitude apart. Then copy the sto
 plain Cypher, PageRank against counting routes, and what happens when the weight you give an algorithm cannot
 tell one path from another.</p>
 <h2 id="start">Start</h2>
-<p>D1-L5 is complete, so the OpenFlights files are in Neo4j&#x27;s import directory. The notebook empties the graph
-before each load, so it starts clean whatever state D1-L5 left it in.</p>
+<p>D2-L1 is complete, so the OpenFlights files are in Neo4j&#x27;s import directory. The notebook empties the graph
+before each load, so it starts clean whatever state D2-L1 left it in.</p>
 <ol>
 <li>Open <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and open <code>day2/d2_l2_graph.py</code>.</li>
 <li>Work down the notebook. It has three tiers, and each runs <strong>explore</strong>, then <strong>predict</strong>, then <strong>build</strong>:</li>
@@ -88,7 +88,7 @@ and draws results as a graph.</p>
 <li><strong>&quot;already exists&quot; or a projection error:</strong> a projection named <code>flights</code> or <code>weighted</code> is left from an earlier run. The reset button at the top of the notebook drops every projection and empties the graph.</li>
 <li><strong>The slow load seems stuck:</strong> it is not. Watch it in Neo4j Browser with <code>MATCH ()-[r:ROUTE]-&gt;() RETURN count(r)</code>. It takes about two minutes on a laptop and up to three on a slower machine.</li>
 <li><strong>Neo4j is out of memory:</strong> check Docker has the 10 GB D1-L0 asked for.</li>
-<li><strong>Without the notebook:</strong> every statement runs in Neo4j Browser, one at a time. Start with <code>CREATE CONSTRAINT airport_iata IF NOT EXISTS FOR (a:Airport) REQUIRE a.iata IS UNIQUE;</code>, load as D1-L5 did, then <code>CALL gds.graph.project(&#x27;flights&#x27;, &#x27;Airport&#x27;, {ROUTE: {orientation: &#x27;NATURAL&#x27;}});</code>.</li>
+<li><strong>Without the notebook:</strong> every statement runs in Neo4j Browser, one at a time. Start with <code>CREATE CONSTRAINT airport_iata IF NOT EXISTS FOR (a:Airport) REQUIRE a.iata IS UNIQUE;</code>, load as D2-L1 did, then <code>CALL gds.graph.project(&#x27;flights&#x27;, &#x27;Airport&#x27;, {ROUTE: {orientation: &#x27;NATURAL&#x27;}});</code>.</li>
 </ul>
 <h2 id="verify">Verify</h2>
 <p>At the end the notebook&#x27;s Record table lists your numbers. What must be true on any machine: the load
