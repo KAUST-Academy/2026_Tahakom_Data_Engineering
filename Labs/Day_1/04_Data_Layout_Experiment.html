@@ -53,7 +53,7 @@
     <div class="container mb-5">
       <p class="sheet-back"><a href="../../day1.html">&larr; Day 1</a></p>
       <article class="lab-sheet">
-<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 1 · 2, Modern Data Storage Technologies ·
+<p><strong>Time</strong> 50 minutes · <strong>Session</strong> Day 1 · 3, Modern Data Storage Technologies ·
 <strong>Systems</strong> Spark (in marimo), Trino, MinIO
 <strong>Notebook</strong> <code>Labs/work/day1/d1_l4_layout.py</code>, at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong></p>
 <h2 id="objective">Objective</h2>
@@ -82,7 +82,8 @@ a few minutes on first run. Three tiers, each <strong>explore, predict, build</s
 </tbody>
 </table></div>
 <p>The Spark and Trino calls are yours. The Spark UI is at <a href="http://localhost:4040" target="_blank" rel="noopener">http://localhost:4040</a> while the
-notebook&#x27;s session is alive.</p>
+notebook&#x27;s session is alive. Press <strong>Stop Spark</strong> at the bottom when you finish: D1-L5 starts
+a session of its own.</p>
 <h2 id="if-the-notebook-misbehaves">If the notebook misbehaves</h2>
 <ul>
 <li><strong>Spark cannot reach MinIO</strong> (<code>NoSuchBucket</code>): <code>docker compose ps -a</code> should show <code>minio-init</code> as <code>Exited (0)</code>; if not, <code>docker compose up -d minio-init</code>.</li>
