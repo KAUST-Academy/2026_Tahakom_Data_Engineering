@@ -13,11 +13,11 @@ KAUST Academy · Advanced Data Engineering. The five days end here; the platform
 - [PostgreSQL: using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html): read the plan before changing anything.
 - [Apache Parquet file format](https://parquet.apache.org/docs/file-format/): what lets a reader skip.
 - [Trino: cost in EXPLAIN](https://trino.io/docs/current/optimizer/cost-in-explain.html): the planner's estimates, before you run.
-- [Neo4j GraphAcademy](https://graphacademy.neo4j.com/): free courses, starting with Cypher.
-
-## Day 2: the slowest piece sets the pace
-
 - [Spark SQL performance tuning](https://spark.apache.org/docs/latest/sql-performance-tuning.html): adaptive execution, joins and skew.
+
+## Day 2: a cheap test first, the exact one after
+
+- [Neo4j GraphAcademy](https://graphacademy.neo4j.com/): free courses, starting with Cypher.
 - [Apache Kafka documentation](https://kafka.apache.org/documentation/): partitions, consumer groups, delivery.
 - [Flink: timely stream processing](https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/): event time and watermarks.
 - [PostGIS](https://postgis.net/documentation/) and [Apache Sedona](https://sedona.apache.org/): spatial indexes, on one machine and on many.
@@ -29,15 +29,16 @@ KAUST Academy · Advanced Data Engineering. The five days end here; the platform
 - [Apache Iceberg specification](https://iceberg.apache.org/spec/): the metadata tree in full.
 - [Delta Lake documentation](https://docs.delta.io/): the other table format you are likely to meet.
 
-## Day 4: a contract is a test that can fail
+## Day 4: isolation holds only if every path is tested
 
 - [FinOps Framework](https://www.finops.org/framework/): who pays for what, and unit cost.
+- [Trino: EXPLAIN ANALYZE](https://trino.io/docs/current/sql/explain-analyze.html): where a query's time went.
 - [PostgreSQL row security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html): including who bypasses it.
-- [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/): the format of the course's contracts.
 - [OpenLineage](https://openlineage.io/docs/): the events behind a lineage graph.
 
 ## Day 5: a green run is not fresh data
 
+- [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/): the format of the course's contracts.
 - [Google SRE Workbook: alerting on SLOs](https://sre.google/workbook/alerting-on-slos/): why two windows.
 - [Feast: point-in-time joins](https://docs.feast.dev/getting-started/concepts/point-in-time-joins): features without leakage.
 - [pgvector](https://github.com/pgvector/pgvector): index settings, recall and filtering.
