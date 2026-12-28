@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Capstone project</title>
+
+  <!-- CSS Files -->
+  <link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../../assets/css/style.css" rel="stylesheet">
+  <link href="../../assets/css/labsheet.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="fixed-top">
+    <div class="container d-flex align-items-center">
+
+      <div class="logo me-auto">
+        <a href="../../index.html">
+          <img src="../../assets/img/kaust-academy-logo.png" alt="KAUST Academy">
+        </a>
+      </div>
+
+      <nav id="navbar" class="navbar order-last order-lg-0">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../schedule.html">Schedule</a></li>
+          <li><a href="../../day1.html">Day 1</a></li>
+          <li><a href="../../day2.html">Day 2</a></li>
+          <li><a class="active" href="../../day3.html">Day 3</a></li>
+          <li><a href="../../day4.html">Day 4</a></li>
+          <li><a href="../../day5.html">Day 5</a></li>
+          <li><a href="../../extra.html">Extra</a></li>
+        </ul>
+        <i class="bi bi-list mobile-nav-toggle"></i>
+      </nav>
+
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="breadcrumbs">
+      <div class="container">
+        <h2>Capstone project</h2>
+        <p>Day 3 · Lab sheet</p>
+      </div>
+    </div>
+
+    <div class="container mb-5">
+      <p class="sheet-back"><a href="../../day3.html">&larr; Day 3</a></p>
+      <article class="lab-sheet">
+<p><strong>Who</strong> groups of four · <strong>When</strong> class time on Tuesday and Wednesday, demos on Thursday</p>
+<h2 id="what-you-build">What you build</h2>
+<p>One small pipeline that turns raw data into a daily table that answers one question, and that you can show is
+reliable. You get a starter that already runs. You make it yours in three places.</p>
+<p><strong>On Thursday your group has:</strong></p>
+<ul>
+<li>half a page of design: the question, the tables you read, the table you make, and who owns it</li>
+<li>your pipeline file, <code>capstone_daily.py</code></li>
+<li>one daily table, with a chart that answers the question</li>
+<li>two proofs: a second run changes nothing, and bad data is stopped before it reaches the table</li>
+</ul>
+<p>Some slides and labs name other capstone files, such as <code>architecture.md</code> or <code>benchmark.csv</code>. You do not need them.</p>
+<h2 id="pick-your-data-and-a-question">Pick your data and a question</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Data</th><th>What it takes</th></tr></thead>
+<tbody>
+<tr><td><strong>The taxi trips</strong></td><td>Nothing: they are already loaded. Choose this if you are not sure.</td></tr>
+<tr><td><strong>The trips, with something added</strong></td><td>Load a second table, such as New York&#x27;s weather, and join it in <code>ANSWER</code>.</td></tr>
+<tr><td><strong>Your own data</strong></td><td>A CSV, Parquet or JSON file in which every row has a date or a time.</td></tr>
+</tbody>
+</table></div>
+<p>Questions the taxi trips can answer:</p>
+<ul>
+<li>What are the busiest hours at JFK?</li>
+<li>How does the fare per mile change through the day?</li>
+<li>Where do the longest trips start?</li>
+<li>Which borough tips the most? (Cash tips are not recorded.)</li>
+</ul>
+<p><strong>Use public data only:</strong> nothing from work, and nothing about real people. If your own data is not loaded after 15 minutes,
+go back to the taxi trips. How to load it is under <a href="#use-other-data">Use other data</a>.</p>
+<h2 id="share-the-work">Share the work</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Person</th><th>Owns</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>the design, and presenting the question</td></tr>
+<tr><td>2</td><td><code>KEEP</code>: what is wrong with the raw data, and which rows to keep</td></tr>
+<tr><td>3</td><td><code>ANSWER</code>: the daily table and its chart</td></tr>
+<tr><td>4</td><td><code>BAD</code>: the check, and the two proofs</td></tr>
+</tbody>
+</table></div>
+<p>One working laptop per group is enough: share its screen, and swap who types.</p>
+<h2 id="get-it-running-first">Get it running first</h2>
+<p><strong>1 · Get the two files.</strong> In a terminal in <code>Labs</code>:</p>
+<pre><code class="language-bash">curl -fsSL https://kaust-academy.github.io/2026_Tahakom_Data_Engineering/Labs/Day_3/capstone/capstone_daily.py -o work/day3/dags/capstone_daily.py
+curl -fsSL https://kaust-academy.github.io/2026_Tahakom_Data_Engineering/Labs/Day_3/capstone/capstone.py -o work/day3/capstone.py</code></pre>
+<p><strong>2 · Start Airflow,</strong> if it is not running. It is off on Wednesday until you do this:</p>
+<pre><code class="language-bash">docker compose --profile day3 up -d airflow-apiserver airflow-scheduler airflow-dag-processor statsd-exporter</code></pre>
+<p><strong>3 · Run one day, 17 January.</strong> Wait about 30 seconds after step 1, so that Airflow finds the new file:</p>
+<pre><code class="language-bash">docker compose exec airflow-scheduler airflow backfill create --dag-id capstone_daily --from-date 2024-01-17 --to-date 2024-01-17 --reprocess-behavior completed</code></pre>
+<p>Open <strong><a href="http://localhost:8079" target="_blank" rel="noopener">http://localhost:8079</a></strong> and choose <code>capstone_daily</code>: four green tasks. Then open <code>day3/capstone.py</code> at
+<strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong>: your table has one row, 102,330 trips.</p>
+<h2 id="make-it-yours">Make it yours</h2>
+<p>Open <code>Labs/work/day3/dags/capstone_daily.py</code> in your editor. Fill in the three blocks marked <code>YOUR TURN</code>, save, wait 15
+seconds, and run the command from step 3 again.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Block</th><th>You write</th><th>The question it settles</th></tr></thead>
+<tbody>
+<tr><td><code>KEEP</code></td><td>a condition on one row</td><td>Which rows do you trust?</td></tr>
+<tr><td><code>BAD</code></td><td>a condition that is true for a bad row</td><td>What must never reach your table?</td></tr>
+<tr><td><code>TABLE</code>, <code>ANSWER</code></td><td>a name, and a <code>SELECT</code> from <code>rows_today</code></td><td>What is the answer for one day?</td></tr>
+</tbody>
+</table></div>
+<p>With the taxi trips, each row has <code>pickup_ts</code>, <code>dropoff_ts</code>, <code>pu_zone_id</code>, <code>do_zone_id</code>, <code>passengers</code>, <code>distance_mi</code>, <code>fare_amount</code>,
+<code>tip_amount</code>, <code>total_amount</code> and <code>payment_type</code>. <code>zones</code> has <code>zone_id</code>, <code>borough</code> and <code>zone_name</code>. The hours are New York time.</p>
+<h3 id="an-example-which-zones-make-the-most-money-each-day">An example: which zones make the most money each day?</h3>
+<pre><code class="language-python">KEEP = &quot;&quot;&quot;
+fare_amount &gt;= 0
+&quot;&quot;&quot;
+
+BAD = &quot;&quot;&quot;
+fare_amount &lt; 0
+&quot;&quot;&quot;
+
+TABLE = &quot;capstone.zone_daily&quot;
+ANSWER = &quot;&quot;&quot;
+SELECT z.zone_name, count(*) AS trips, sum(t.fare_amount) AS fares
+FROM rows_today t JOIN zones z ON z.zone_id = t.pu_zone_id
+GROUP BY z.zone_name
+&quot;&quot;&quot;</code></pre>
+<p>On 17 January, 1,165 trips have a negative fare. This group decided they are refunds and left them out. Its table says:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>zone_name</th><th>trips</th><th>fares</th></tr></thead>
+<tbody>
+<tr><td>JFK Airport</td><td>4,258</td><td>264,777.92</td></tr>
+<tr><td>LaGuardia Airport</td><td>3,510</td><td>150,817.68</td></tr>
+<tr><td>Midtown Center</td><td>6,276</td><td>98,295.59</td></tr>
+</tbody>
+</table></div>
+<p>Midtown Center had more trips than JFK, and JFK made more than twice the money.</p>
+<h2 id="use-other-data">Use other data</h2>
+<p>Open <code>day3/capstone.py</code> at <strong><a href="http://localhost:8888" target="_blank" rel="noopener">http://localhost:8888</a></strong> and go to <strong>Use other data</strong>. Paste a link to a file, or put the file in
+<code>Labs/data</code> and give its name. Choose the column that says when, and press the load button. The notebook then shows three lines
+to paste under <code>YOUR DATA</code> in your pipeline, and the command that runs one day.</p>
+<p>These links work as they are. Copy one, or change its dates and place:</p>
+<p><strong>New York&#x27;s weather, January 2024, by the hour</strong> (<a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>)</p>
+<pre><code>https://archive-api.open-meteo.com/v1/archive?latitude=40.71&amp;longitude=-74.01&amp;start_date=2024-01-01&amp;end_date=2024-01-31&amp;hourly=temperature_2m,precipitation&amp;timezone=America%2FNew_York&amp;format=csv</code></pre>
+<p><strong>Riyadh&#x27;s weather, 2024, by the hour</strong> (Open-Meteo)</p>
+<pre><code>https://archive-api.open-meteo.com/v1/archive?latitude=24.71&amp;longitude=46.68&amp;start_date=2024-01-01&amp;end_date=2024-12-31&amp;hourly=temperature_2m,wind_speed_10m,precipitation&amp;timezone=Asia%2FRiyadh&amp;format=csv</code></pre>
+<p><strong>Earthquakes, January 2024</strong> (<a href="https://earthquake.usgs.gov/fdsnws/event/1/" target="_blank" rel="noopener">USGS</a>)</p>
+<pre><code>https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&amp;starttime=2024-01-01&amp;endtime=2024-02-01&amp;minmagnitude=2.5</code></pre>
+<p><strong>To add a table to the trips,</strong> load it, leave <code>YOUR DATA</code> as it is, and join it in <code>ANSWER</code>. With New York&#x27;s weather loaded as
+<code>nyc_weather</code>, this counts the trips in each hour, with that hour&#x27;s rain:</p>
+<pre><code class="language-python">TABLE = &quot;capstone.rain_hourly&quot;
+ANSWER = &quot;&quot;&quot;
+SELECT w.time AS hour, w.precipitation AS rain_mm, count(*) AS trips
+FROM rows_today t JOIN own.nyc_weather w ON w.time = date_trunc(&#x27;hour&#x27;, t.pickup_ts)
+GROUP BY w.time, w.precipitation
+&quot;&quot;&quot;</code></pre>
+<h2 id="prove-it-is-reliable">Prove it is reliable</h2>
+<p>The last part of the notebook walks you through both proofs.</p>
+<ol>
+<li><strong>Run it twice.</strong> Remember the table, run 17 January again, and compare: every row is the same.</li>
+<li><strong>Break it on purpose.</strong> Set <code>KEEP</code> back to <code>TRUE</code> and run again. <code>check_day</code> turns red, <code>save_day</code> never runs, and the table still holds the good numbers. Then put <code>KEEP</code> back.</li>
+</ol>
+<h2 id="the-demo">The demo</h2>
+<p>Ten minutes per group, live, with no slides. Run everything before your turn and keep the results open.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Minutes</th><th>Show</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>the question, and the tables you used</td></tr>
+<tr><td>2</td><td>the pipeline in Airflow, from the raw trips to your table</td></tr>
+<tr><td>2</td><td>the chart, and what it says</td></tr>
+<tr><td>3</td><td>the two proofs</td></tr>
+<tr><td>2</td><td>one thing that surprised you, and questions</td></tr>
+</tbody>
+</table></div>
+<p>Not finished? Show what works, and say what you would do next.</p>
+<h2 id="if-you-have-time-left">If you have time left</h2>
+<ul>
+<li>Run more days: change <code>--from-date</code> and <code>--to-date</code>. With the taxi trips, any day from 1 to 22 January 2024 works.</li>
+<li>Add a second rule to <code>KEEP</code> and <code>BAD</code>. The first query in the notebook shows more trips that cannot be right.</li>
+<li>Add a task of your own to the pipeline.</li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<ul>
+<li><strong><code>Another backfill is running</code>:</strong> wait 30 seconds, and send the command again.</li>
+<li><strong><code>capstone_daily</code> is not in Airflow:</strong> check that the file is in <code>work/day3/dags/</code>, and give it 30 seconds. A red banner on Airflow&#x27;s first page means Python cannot read the file: look for a missing <code>&quot;&quot;&quot;</code>.</li>
+<li><strong>A task is red:</strong> click it and open <strong>Logs</strong>. The last lines say why, a typing mistake in your SQL included.</li>
+<li><strong><code>Give TABLE a new name</code>:</strong> you changed the columns in <code>ANSWER</code>. Change the name in <code>TABLE</code> too.</li>
+<li><strong>Every task is skipped:</strong> there is no data for that day. The taxi trips cover 1 to 22 January 2024.</li>
+<li><strong><code>relation &quot;own...&quot; does not exist</code>:</strong> load the data in the notebook first, and check the name in <code>SOURCE</code>.</li>
+</ul>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const on = (type, el, listener, all = false) => {
+      let selectEl = document.querySelector(el);
+      if (selectEl) {
+        selectEl.addEventListener(type, listener);
+      }
+    }
+
+    on('click', '.mobile-nav-toggle', function (e) {
+      document.querySelector('#navbar').classList.toggle('navbar-mobile')
+      this.classList.toggle('bi-list')
+      this.classList.toggle('bi-x')
+    })
+  </script>
+
+</body>
+
+</html>
